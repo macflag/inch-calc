@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Inch Calc</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Inch Calc">
+<meta name="theme-color" content="#0a1929">
+<link rel="apple-touch-icon" href="icon.png">
+<style>
+  :root{
+    --bg: #0a1929;
+    --panel: #0f2440;
+    --dodger-blue: #005a9c;
+    --dodger-blue-press: #003d6b;
+    --sky-blue: #4a90d9;
+    --sky-blue-press: #3572ad;
+    --dodger-red: #ef3e42;
+    --dodger-red-press: #c92f33;
+    --dodger-grey: #a5acaf;
+    --dodger-grey-press: #868c8f;
+    --navy-dark: #33475c;
+    --navy-dark-press: #263850;
+    --cream: #ffffff;
+    --display-bg: #041322;
+    --display-fg: #ffffff;
+    --display-dim: #6f9bc4;
+    --line: #1c3552;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color: transparent; user-select:none;}
+  html,body{height:100%; margin:0; overscroll-behavior:none;}
+  body{
+    background: var(--bg);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    color: var(--cream);
+    display:flex;
+    flex-direction:column;
+    height:100vh;
+    height:100dvh;
+  }
+
+  /* ---------- Header ---------- */
+  .topbar{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding: max(10px, env(safe-area-inset-top)) 14px 8px 14px;
+    flex-shrink:0;
+  }
+  .iconbtn{
+    background:none;
+    border: 1px solid var(--line);
+    color: var(--cream);
+    width:38px; height:38px;
+    border-radius:8px;
+    font-size:17px;
+    display:flex; align-items:center; justify-content:center;
+    padding:0;
+  }
+  .iconbtn:active{ background: var(--line); }
+  .title{
+    font-size:13px;
+    letter-spacing:0.04em;
+    color: var(--display-dim);
+  }
+  .logo{
+    width:44px;
+    height:44px;
+    flex-shrink:0;
+  }
+
+  /* ---------- Display ---------- */
+  .display{
+    background: var(--display-bg);
+    margin: 0 12px 10px 12px;
+    border-radius: 12px;
+    padding: 12px 16px 14px 16px;
+    flex-shrink:0;
+    border: 1px solid #06101c;
+  }
+  .expr{
+    font-family: 'SF Mono', 'Menlo', monospace;
+    font-size: 14px;
+    color: var(--display-dim);
+    min-height: 18px;
+    white-space: nowrap;
+    overflow-x: auto;
+    letter-spacing: 0.02em;
+  }
+  .expr::-webkit-scrollbar{ display:none; }
+  .main-val{
+    font-family: 'SF Mono', 'Menlo', monospace;
+    font-size: 40px;
+    font-weight:600;
+    color: var(--display-fg);
+    line-height:1.15;
+    margin-top:2px;
+    white-space:nowrap;
+    overflow-x:auto;
+  }
+  .main-val::-webkit-scrollbar{ display:none; }
+  .sub-val{
+    font-family: 'SF Mono', 'Menlo', monospace;
+    font-size: 13px;
+    color: var(--display-dim);
+    margin-top: 2px;
+  }
+
+  /* ---------- Keypad area ---------- */
+  .keypad-area{
+    flex:1;
+    display:flex;
+    gap:8px;
+    padding: 0 12px max(10px, env(safe-area-inset-bottom)) 12px;
+    min-height:0;
+  }
+  .numpad{
+    flex: 1;
+    display:grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: repeat(6, 1fr);
+    gap:8px;
+  }
+  .fracpad{
+    width: 22%;
+    min-width: 64px;
+    display:grid;
+    grid-template-rows: repeat(16, 1fr);
+    gap:6px;
+  }
+  button.key{
+    border:none;
+    border-radius:10px;
+    font-size:22px;
+    font-weight:600;
+    color: var(--cream);
+    display:flex; align-items:center; justify-content:center;
+    padding:0;
+  }
+  button.key:active{ transform: scale(0.96); }
+
+  .k-num{ background: var(--dodger-blue); }
+  .k-num:active{ background: var(--dodger-blue-press); }
+
+  .k-op{ background: var(--dodger-red); font-size:24px; }
+  .k-op:active{ background: var(--dodger-red-press); }
+
+  .k-eq{ background: var(--dodger-red); font-size:20px; }
+  .k-eq:active{ background: var(--dodger-red-press); }
+
+  .k-ac{ background: var(--navy-dark); font-size:15px; letter-spacing:0.02em; }
+  .k-ac:active{ background: var(--navy-dark-press); }
+
+  /* Fraction families: quarters (/4), eighths (/8), sixteenths (/16) each get their own color, same size/weight */
+  .k-frac{ font-size:14px; font-weight:600; color:#fff; }
+  .k-frac.f4{ background: var(--dodger-red); }
+  .k-frac.f4:active{ background: var(--dodger-red-press); }
+  .k-frac.f8{ background: var(--sky-blue); }
+  .k-frac.f8:active{ background: var(--sky-blue-press); }
+  .k-frac.f16{ background: var(--dodger-grey); color:#0a1929; }
+  .k-frac.f16:active{ background: var(--dodger-grey-press); }
+
+  .k-clear{ background: var(--navy-dark); font-size:15px; }
+  .k-clear:active{ background: var(--navy-dark-press); }
+
+  .k-back svg{ width:22px; height:22px; }
+
+  /* ---------- History panel ---------- */
+  .overlay{
+    position:fixed; inset:0;
+    background: rgba(0,0,0,0.55);
+    display:none;
+    z-index:20;
+  }
+  .overlay.show{ display:block; }
+
+  .sheet{
+    position:fixed;
+    left:0; right:0; bottom:0;
+    background: var(--panel);
+    border-radius: 16px 16px 0 0;
+    max-height: 72vh;
+    display:flex;
+    flex-direction:column;
+    transform: translateY(100%);
+    transition: transform 0.22s ease;
+    z-index:21;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .sheet.show{ transform: translateY(0); }
+  .sheet-head{
+    display:flex; align-items:center; justify-content:space-between;
+    padding: 14px 16px 10px 16px;
+    border-bottom: 1px solid var(--line);
+  }
+  .sheet-head h2{ margin:0; font-size:16px; color: var(--cream); font-weight:600; }
+  .sheet-close{
+    background:none; border:none; color: var(--display-dim); font-size:15px; padding:6px;
+  }
+  .history-list{
+    overflow-y:auto;
+    padding: 4px 10px 14px 10px;
+  }
+  .hist-empty{
+    color: var(--display-dim);
+    text-align:center;
+    padding: 30px 10px;
+    font-size:14px;
+  }
+  .hist-item{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+    padding: 11px 10px;
+    border-bottom: 1px solid var(--line);
+  }
+  .hist-text{
+    flex:1;
+    min-width:0;
+  }
+  .hist-expr{
+    font-family:'SF Mono', 'Menlo', monospace;
+    font-size:13px;
+    color: var(--display-dim);
+    overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+  }
+  .hist-result{
+    font-family:'SF Mono', 'Menlo', monospace;
+    font-size:18px;
+    color: var(--display-fg);
+    font-weight:600;
+  }
+  .hist-del{
+    background: none;
+    border: 1px solid var(--line);
+    color: var(--sky-blue);
+    width:30px; height:30px;
+    border-radius:8px;
+    font-size:16px;
+    flex-shrink:0;
+  }
+  .hist-del:active{ background: var(--line); }
+
+  /* ---------- Settings sheet ---------- */
+  .settings-body{ padding: 6px 16px 20px 16px; }
+  .settings-row{
+    display:flex; align-items:center; justify-content:space-between;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .settings-label{ font-size:15px; color: var(--cream); }
+  .settings-sub{ font-size:12px; color: var(--display-dim); margin-top:2px; }
+  .danger-btn{
+    width:100%;
+    margin-top:16px;
+    background: var(--dodger-red);
+    color: var(--cream);
+    border:none;
+    border-radius:10px;
+    padding:13px;
+    font-size:15px;
+    font-weight:600;
+  }
+  .danger-btn:active{ background: var(--dodger-red-press); }
+  select.precision{
+    background: var(--bg);
+    color: var(--cream);
+    border:1px solid var(--line);
+    border-radius:8px;
+    padding:6px 8px;
+    font-size:14px;
+  }
+</style>
+</head>
+<body>
+
+  <div class="topbar">
+    <button class="iconbtn" id="historyBtn" aria-label="History">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v5h5"/><path d="M3.05 13A9 9 0 1 0 6 5.3L3 8"/><path d="M12 7v5l4 2"/></svg>
+    </button>
+    <div class="title">INCH CALC</div>
+    <button class="iconbtn" id="settingsBtn" aria-label="Settings">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.6 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+    </button>
+  </div>
+
+  <div class="display">
+    <div class="expr" id="exprLine">&nbsp;</div>
+    <div class="main-val" id="mainVal">0"</div>
+    <div class="sub-val" id="subVal">0.000"</div>
+  </div>
+
+  <div class="keypad-area">
+    <div class="numpad">
+      <button class="key k-num" data-num="1">1</button>
+      <button class="key k-num" data-num="2">2</button>
+      <button class="key k-num" data-num="3">3</button>
+      <button class="key k-num" data-num="4">4</button>
+      <button class="key k-num" data-num="5">5</button>
+      <button class="key k-num" data-num="6">6</button>
+      <button class="key k-num" data-num="7">7</button>
+      <button class="key k-num" data-num="8">8</button>
+      <button class="key k-num" data-num="9">9</button>
+      <button class="key k-num" data-action="dot">.</button>
+      <button class="key k-num" data-num="0">0</button>
+      <button class="key k-num k-back" data-action="back">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 4H8l-7 8 7 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z"/><path d="M18 9l-6 6M12 9l6 6"/></svg>
+      </button>
+      <button class="key k-ac" data-action="ac">AC</button>
+      <button class="key k-op" data-op="+">+</button>
+      <button class="key k-op" data-op="−">−</button>
+      <button class="key k-op" data-op="×">×</button>
+      <button class="key k-op" data-op="÷">÷</button>
+      <button class="key k-eq" data-action="eq">=</button>
+    </div>
+    <div class="fracpad">
+      <button class="key k-clear" data-action="ce">C</button>
+      <button class="key k-frac f16" data-frac="1/16">1/16</button>
+      <button class="key k-frac f8" data-frac="1/8">1/8</button>
+      <button class="key k-frac f16" data-frac="3/16">3/16</button>
+      <button class="key k-frac f4" data-frac="1/4">1/4</button>
+      <button class="key k-frac f16" data-frac="5/16">5/16</button>
+      <button class="key k-frac f8" data-frac="3/8">3/8</button>
+      <button class="key k-frac f16" data-frac="7/16">7/16</button>
+      <button class="key k-frac f4" data-frac="1/2">1/2</button>
+      <button class="key k-frac f16" data-frac="9/16">9/16</button>
+      <button class="key k-frac f8" data-frac="5/8">5/8</button>
+      <button class="key k-frac f16" data-frac="11/16">11/16</button>
+      <button class="key k-frac f4" data-frac="3/4">3/4</button>
+      <button class="key k-frac f16" data-frac="13/16">13/16</button>
+      <button class="key k-frac f8" data-frac="7/8">7/8</button>
+      <button class="key k-frac f16" data-frac="15/16">15/16</button>
+    </div>
+  </div>
+
+  <div class="overlay" id="overlay"></div>
+
+  <div class="sheet" id="historySheet">
+    <div class="sheet-head">
+      <h2>History</h2>
+      <button class="sheet-close" data-close="history">Done</button>
+    </div>
+    <div class="history-list" id="historyList"></div>
+  </div>
+
+  <div class="sheet" id="settingsSheet">
+    <div class="sheet-head">
+      <h2>Settings</h2>
+      <button class="sheet-close" data-close="settings">Done</button>
+    </div>
+    <div class="settings-body">
+      <div class="settings-row">
+        <div>
+          <div class="settings-label">Round to nearest</div>
+          <div class="settings-sub">Fraction precision shown in results</div>
+        </div>
+        <select class="precision" id="precisionSelect">
+          <option value="8">1/8"</option>
+          <option value="16" selected>1/16"</option>
+          <option value="32">1/32"</option>
+          <option value="64">1/64"</option>
+        </select>
+      </div>
+      <button class="danger-btn" id="clearHistoryBtn">Clear All History</button>
+    </div>
+  </div>
+
+<script>
+(function(){
+  const STORAGE_KEY = 'inchcalc_history_v1';
+  const PREC_KEY = 'inchcalc_precision_v1';
+
+  let history = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+  let precision = parseInt(localStorage.getItem(PREC_KEY) || '16', 10);
+
+  // Calculator state
+  let tokens = [];        // array of {value, op}  op is the operator BEFORE this value ('+','−','×','÷') or null for first
+  let pendingOp = null;   // operator waiting to be applied when next number is entered
+  let curWhole = '';
+  let curDecimal = null;  // string of digits after '.', or null if not in decimal mode
+  let curFraction = null; // e.g. '3/4'
+  let justEvaluated = false;
+
+  const exprLine = document.getElementById('exprLine');
+  const mainVal = document.getElementById('mainVal');
+  const subVal = document.getElementById('subVal');
+
+  function fracToDecimal(f){
+    const [n,d] = f.split('/').map(Number);
+    return n/d;
+  }
+
+  function currentEntryValue(){
+    let v = curWhole === '' ? 0 : parseFloat(curWhole);
+    if (curDecimal !== null){
+      v += parseFloat('0.' + (curDecimal === '' ? '0' : curDecimal));
+    }
+    if (curFraction){
+      v += fracToDecimal(curFraction);
+    }
+    return v;
+  }
+
+  function hasEntry(){
+    return curWhole !== '' || curDecimal !== null || curFraction !== null;
+  }
+
+  function formatEntryString(){
+    if (!hasEntry()) return '';
+    let s = curWhole === '' ? '0' : curWhole;
+    if (curDecimal !== null) s += '.' + curDecimal;
+    if (curFraction) s += ' ' + curFraction;
+    return s + '"';
+  }
+
+  function reduceFraction(n, d){
+    function gcd(a,b){ return b === 0 ? a : gcd(b, a % b); }
+    const g = gcd(n, d) || 1;
+    return [n/g, d/g];
+  }
+
+  function decimalToFraction(value, denom){
+    const whole = Math.trunc(value);
+    let rem = Math.abs(value - whole);
+    let num = Math.round(rem * denom);
+    let den = denom;
+    if (num === den){ return { whole: whole + Math.sign(value || 1), num:0, den:1 }; }
+    if (num === 0) return { whole, num:0, den:1 };
+    [num, den] = reduceFraction(num, den);
+    return { whole, num, den };
+  }
+
+  function formatInches(value){
+    const neg = value < 0;
+    const abs = Math.abs(value);
+    const { whole, num, den } = decimalToFraction(abs, precision);
+    let s = String(whole);
+    if (num !== 0) s += ' ' + num + '/' + den;
+    s += '"';
+    return (neg ? '-' : '') + s;
+  }
+
+  function formatDecimal(value){
+    return value.toFixed(3).replace(/0+$/,'').replace(/\.$/,'.000') + '"';
+  }
+
+  function opSymbolCalc(op, a, b){
+    switch(op){
+      case '+': return a + b;
+      case '−': return a - b;
+      case '×': return a * b;
+      case '÷': return b === 0 ? NaN : a / b;
+    }
+  }
+
+  function buildExpressionDisplay(extraLiveEntry){
+    let parts = [];
+    tokens.forEach((t, i) => {
+      if (i > 0) parts.push(t.op);
+      parts.push(formatInches(t.value));
+    });
+    if (extraLiveEntry !== undefined && extraLiveEntry !== ''){
+      if (tokens.length > 0) parts.push(pendingOp || '');
+      parts.push(extraLiveEntry);
+    } else if (pendingOp && tokens.length > 0){
+      parts.push(pendingOp);
+    }
+    return parts.join(' ');
+  }
+
+  function render(){
+    if (hasEntry() || tokens.length === 0){
+      const liveStr = hasEntry() ? formatEntryString() : (tokens.length ? '' : '0"');
+      exprLine.textContent = buildExpressionDisplay(hasEntry() ? liveStr : undefined) || '\u00A0';
+      const v = hasEntry() ? currentEntryValue() : (tokens.length ? tokens[tokens.length-1].value : 0);
+      mainVal.textContent = hasEntry() ? formatEntryStringPretty() : formatInches(v);
+      subVal.textContent = formatDecimal(v);
+    } else {
+      exprLine.textContent = buildExpressionDisplay() || '\u00A0';
+      const lastVal = tokens[tokens.length-1].value;
+      mainVal.textContent = formatInches(lastVal);
+      subVal.textContent = formatDecimal(lastVal);
+    }
+  }
+
+  function formatEntryStringPretty(){
+    // Shows raw typed entry (not yet rounded) while typing
+    let s = curWhole === '' ? '0' : curWhole;
+    if (curDecimal !== null) s += '.' + (curDecimal === '' ? '' : curDecimal);
+    if (curFraction) s += ' ' + curFraction;
+    return s + '"';
+  }
+
+  function resetEntry(){
+    curWhole = '';
+    curDecimal = null;
+    curFraction = null;
+  }
+
+  function pressDigit(d){
+    justEvaluated = false;
+    if (curDecimal !== null){
+      curDecimal += d;
+    } else {
+      if (curWhole === '0') curWhole = d;
+      else curWhole += d;
+    }
+    render();
+  }
+
+  function pressDot(){
+    justEvaluated = false;
+    if (curFraction) curFraction = null; // decimal overrides fraction
+    if (curDecimal === null) curDecimal = '';
+    render();
+  }
+
+  function pressFraction(f){
+    justEvaluated = false;
+    curDecimal = null; // fraction overrides decimal
+    curFraction = f;
+    render();
+  }
+
+  function pressBack(){
+    justEvaluated = false;
+    if (curFraction !== null){
+      curFraction = null;
+    } else if (curDecimal !== null){
+      if (curDecimal.length > 0) curDecimal = curDecimal.slice(0, -1);
+      else curDecimal = null;
+    } else if (curWhole.length > 0){
+      curWhole = curWhole.slice(0, -1);
+    } else if (tokens.length > 0) {
+      // nothing to delete in entry: pull last token back out for editing
+      const last = tokens.pop();
+      pendingOp = tokens.length > 0 ? last.op : null;
+      loadValueIntoEntry(last.value);
+    }
+    render();
+  }
+
+  function loadValueIntoEntry(value){
+    const { whole, num, den } = decimalToFraction(Math.abs(value), precision);
+    curWhole = String(whole * Math.sign(value || 1));
+    curDecimal = null;
+    curFraction = num !== 0 ? (num + '/' + den) : null;
+  }
+
+  function pressClearEntry(){
+    resetEntry();
+    justEvaluated = false;
+    render();
+  }
+
+  function pressAllClear(){
+    tokens = [];
+    pendingOp = null;
+    resetEntry();
+    justEvaluated = false;
+    render();
+  }
+
+  function pressOp(op){
+    if (hasEntry()){
+      tokens.push({ value: currentEntryValue(), op: tokens.length === 0 ? null : pendingOp });
+      resetEntry();
+    } else if (justEvaluated && tokens.length > 0){
+      // continue chaining from result
+    } else if (tokens.length === 0){
+      return; // nothing entered yet
+    }
+    pendingOp = op;
+    justEvaluated = false;
+    render();
+  }
+
+  function pressEquals(){
+    if (hasEntry()){
+      tokens.push({ value: currentEntryValue(), op: tokens.length === 0 ? null : pendingOp });
+      resetEntry();
+    }
+    if (tokens.length === 0) return;
+
+    let result = tokens[0].value;
+    for (let i = 1; i < tokens.length; i++){
+      result = opSymbolCalc(tokens[i].op, result, tokens[i].value);
+    }
+
+    const exprStr = buildExpressionDisplay();
+    const resultStr = formatInches(result);
+    addHistory(exprStr, resultStr);
+
+    tokens = [{ value: result, op: null }];
+    pendingOp = null;
+    resetEntry();
+    justEvaluated = true;
+    render();
+  }
+
+  function addHistory(expr, result){
+    history.unshift({ expr, result, t: Date.now() });
+    if (history.length > 100) history = history.slice(0, 100);
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(history));
+    renderHistory();
+  }
+
+  // ---------- Wiring ----------
+  document.querySelectorAll('[data-num]').forEach(btn=>{
+    btn.addEventListener('click', ()=> pressDigit(btn.dataset.num));
+  });
+  document.querySelectorAll('[data-frac]').forEach(btn=>{
+    btn.addEventListener('click', ()=> pressFraction(btn.dataset.frac));
+  });
+  document.querySelectorAll('[data-op]').forEach(btn=>{
+    btn.addEventListener('click', ()=> pressOp(btn.dataset.op));
+  });
+  document.querySelector('[data-action="dot"]').addEventListener('click', pressDot);
+  document.querySelector('[data-action="back"]').addEventListener('click', pressBack);
+  document.querySelector('[data-action="ac"]').addEventListener('click', pressAllClear);
+  document.querySelector('[data-action="ce"]').addEventListener('click', pressClearEntry);
+  document.querySelector('[data-action="eq"]').addEventListener('click', pressEquals);
+
+  // ---------- History sheet ----------
+  const overlay = document.getElementById('overlay');
+  const historySheet = document.getElementById('historySheet');
+  const settingsSheet = document.getElementById('settingsSheet');
+  const historyList = document.getElementById('historyList');
+
+  function openSheet(sheet){
+    overlay.classList.add('show');
+    sheet.classList.add('show');
+  }
+  function closeSheets(){
+    overlay.classList.remove('show');
+    historySheet.classList.remove('show');
+    settingsSheet.classList.remove('show');
+  }
+
+  document.getElementById('historyBtn').addEventListener('click', ()=>{
+    renderHistory();
+    openSheet(historySheet);
+  });
+  document.getElementById('settingsBtn').addEventListener('click', ()=> openSheet(settingsSheet));
+  overlay.addEventListener('click', closeSheets);
+  document.querySelectorAll('[data-close]').forEach(btn=> btn.addEventListener('click', closeSheets));
+
+  function renderHistory(){
+    historyList.innerHTML = '';
+    if (history.length === 0){
+      const empty = document.createElement('div');
+      empty.className = 'hist-empty';
+      empty.textContent = 'No calculations yet';
+      historyList.appendChild(empty);
+      return;
+    }
+    history.forEach((item, idx)=>{
+      const row = document.createElement('div');
+      row.className = 'hist-item';
+
+      const textWrap = document.createElement('div');
+      textWrap.className = 'hist-text';
+      const exprEl = document.createElement('div');
+      exprEl.className = 'hist-expr';
+      exprEl.textContent = item.expr;
+      const resEl = document.createElement('div');
+      resEl.className = 'hist-result';
+      resEl.textContent = item.result;
+      textWrap.appendChild(exprEl);
+      textWrap.appendChild(resEl);
+      textWrap.addEventListener('click', ()=>{
+        recallResult(item.result);
+        closeSheets();
+      });
+
+      const delBtn = document.createElement('button');
+      delBtn.className = 'hist-del';
+      delBtn.textContent = '✕';
+      delBtn.addEventListener('click', (e)=>{
+        e.stopPropagation();
+        history.splice(idx, 1);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(history));
+        renderHistory();
+      });
+
+      row.appendChild(textWrap);
+      row.appendChild(delBtn);
+      historyList.appendChild(row);
+    });
+  }
+
+  function recallResult(resultStr){
+    // parse "12 3/4"" or "12"" back into a value and load as fresh entry
+    const clean = resultStr.replace('"','').trim();
+    const negative = clean.startsWith('-');
+    const body = negative ? clean.slice(1) : clean;
+    const spaceParts = body.split(' ');
+    let whole = parseFloat(spaceParts[0] || '0');
+    let frac = 0;
+    if (spaceParts[1] && spaceParts[1].includes('/')){
+      const [n,d] = spaceParts[1].split('/').map(Number);
+      frac = n/d;
+    }
+    let val = whole + frac;
+    if (negative) val = -val;
+    tokens = [];
+    pendingOp = null;
+    loadValueIntoEntry(val);
+    justEvaluated = false;
+    render();
+  }
+
+  document.getElementById('clearHistoryBtn').addEventListener('click', ()=>{
+    history = [];
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(history));
+    renderHistory();
+  });
+
+  const precisionSelect = document.getElementById('precisionSelect');
+  precisionSelect.value = String(precision);
+  precisionSelect.addEventListener('change', ()=>{
+    precision = parseInt(precisionSelect.value, 10);
+    localStorage.setItem(PREC_KEY, String(precision));
+    render();
+  });
+
+  render();
+  renderHistory();
+})();
+</script>
+</body>
+</html>
