@@ -1,12 +1,55 @@
 # Inch Calc
 
-A feet/inches fraction calculator for woodworking — add, subtract and convert
-measurements in feet, inches and fractions, without decimal round-trips.
+Two woodworking calculators on one page, switched with the tabs in the header.
+
+- **INCH** — a feet/inches fraction calculator: add, subtract and convert
+  measurements in feet, inches and fractions, without decimal round-trips.
+- **CABINET** — a drawer-box cut list calculator. Enter an opening and it
+  returns a lettered cut list (Part / Qty / Cut at / Set by), the plywood area
+  and a sheet count.
 
 **Live:** https://macflag.github.io/inch-calc/
 
 Built to be installed on an iPhone home screen: open the URL in Safari, then
 Share → Add to Home Screen.
+
+## Cabinet calculator — before you trust it
+
+The cabinet screen needs three shop-specific numbers, entered once under
+Settings. They ship **blank on purpose** — nothing is guessed:
+
+- **Plywood thickness** — the *measured* thickness, not nominal. Caliper the
+  sheet you are cutting. Enter it in inches or mm.
+- **Drawer slide clearance per side** — taken off each side of the opening.
+- **Sheet size** — width × height of the sheet you buy. Only affects the
+  sheet count.
+
+**Drawer slide length** is also blank; it becomes the default box depth, and a
+depth typed on the cabinet screen overrides it.
+
+Until thickness and clearance are filled in, the screen shows a red banner and
+refuses to produce a cut list.
+
+Only the **surface-mount** bottom method is implemented. **Dado (captured)** is
+visible but disabled — it needs a router groove width and a setback, and
+neither has been chosen.
+
+The **bottom** part is an estimate, flagged as such in the table and in the
+copied text. Measure the glued-up box before cutting it.
+
+## Rounding
+
+Both screens round to the nearest 1/16" by default. Settings → "Round to
+nearest" changes it to 1/8, 1/32 or 1/64 and applies to the cut list too;
+rounding is display-only, so the underlying maths keeps full precision.
+
+## History
+
+Each screen keeps its own on-device history in `localStorage`; nothing leaves
+the phone. A saved cabinet calculation has a **Copy for vault** button that
+puts a markdown block (date, inputs, and the cut list table) on the clipboard
+to paste into notes by hand. There are no GitHub API calls, tokens or
+auto-commits in this app — it is a static site and holds no secrets.
 
 ## Updating
 

@@ -274,6 +274,218 @@
     padding:6px 8px;
     font-size:14px;
   }
+
+  /* ---------- Screen tabs ---------- */
+  .tabs{
+    display:flex;
+    gap:4px;
+    background: var(--display-bg);
+    border: 1px solid var(--line);
+    border-radius:9px;
+    padding:3px;
+  }
+  .tab{
+    background:none;
+    border:none;
+    color: var(--display-dim);
+    font-size:12px;
+    letter-spacing:0.04em;
+    font-weight:600;
+    padding:6px 11px;
+    border-radius:6px;
+  }
+  .tab.active{ background: var(--dodger-blue); color: var(--cream); }
+
+  .screen{ display:none; flex:1; min-height:0; flex-direction:column; }
+  .screen.show{ display:flex; }
+
+  /* ---------- Cabinet screen ---------- */
+  input, textarea, select{ user-select:text; -webkit-user-select:text; }
+
+  .cab-scroll{
+    flex:1;
+    overflow-y:auto;
+    -webkit-overflow-scrolling:touch;
+    padding: 0 12px max(16px, env(safe-area-inset-bottom)) 12px;
+  }
+  .cab-section{
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius:12px;
+    padding: 12px 14px;
+    margin-bottom:10px;
+  }
+  .cab-h{
+    font-size:12px;
+    letter-spacing:0.06em;
+    text-transform:uppercase;
+    color: var(--display-dim);
+    margin-bottom:10px;
+  }
+  .cab-field{ display:block; margin-bottom:10px; }
+  .cab-field:last-child{ margin-bottom:0; }
+  .cab-lab{ display:block; font-size:13px; color: var(--cream); margin-bottom:5px; }
+  .cab-hint{ color: var(--display-dim); font-size:12px; font-weight:400; }
+  .cab-in{
+    width:100%;
+    background: var(--display-bg);
+    border:1px solid var(--line);
+    border-radius:8px;
+    color: var(--display-fg);
+    font-family:'SF Mono','Menlo',monospace;
+    font-size:16px;
+    padding:9px 10px;
+  }
+  .cab-in::placeholder{ color:#3f6187; }
+  .cab-in:focus{ outline:none; border-color: var(--sky-blue); }
+  .cab-note{ font-size:12px; color: var(--display-dim); line-height:1.45; margin-top:8px; }
+  .cab-warn{
+    background:#3a1416;
+    border:1px solid var(--dodger-red);
+    color:#ffd7d8;
+    border-radius:12px;
+    padding:11px 13px;
+    font-size:13px;
+    line-height:1.5;
+    margin-bottom:10px;
+  }
+  .cab-warn ul{ margin:6px 0 0 0; padding-left:18px; }
+  .cab-warn li{ margin:2px 0; }
+
+  .seg{ display:flex; gap:6px; }
+  .seg-sm{ margin: 4px 0 12px 0; }
+  .seg-btn{
+    flex:1;
+    background: var(--display-bg);
+    border:1px solid var(--line);
+    color: var(--display-dim);
+    border-radius:8px;
+    padding:9px 6px;
+    font-size:13px;
+    font-weight:600;
+  }
+  .seg-btn.active{ background: var(--dodger-blue); border-color: var(--dodger-blue); color: var(--cream); }
+  .seg-btn:disabled{ opacity:0.42; }
+
+  .cab-btn-sm{
+    background: var(--navy-dark);
+    border:none;
+    color: var(--cream);
+    border-radius:8px;
+    padding:8px 12px;
+    font-size:13px;
+    font-weight:600;
+    margin-top:4px;
+  }
+  .cab-btn-sm:active{ background: var(--navy-dark-press); }
+  .cab-go{
+    width:100%;
+    background: var(--dodger-red);
+    border:none;
+    color: var(--cream);
+    border-radius:10px;
+    padding:14px;
+    font-size:16px;
+    font-weight:600;
+    margin-bottom:10px;
+  }
+  .cab-go:active{ background: var(--dodger-red-press); }
+
+  .boxrow{ display:flex; align-items:center; gap:8px; margin-bottom:8px; }
+  .boxrow .cab-in{ flex:1; min-width:0; }
+  .boxrow-tag{ font-size:12px; color: var(--display-dim); width:46px; flex-shrink:0; }
+  .boxrow-del{
+    background:none;
+    border:1px solid var(--line);
+    color: var(--sky-blue);
+    width:34px; height:34px;
+    border-radius:8px;
+    font-size:15px;
+    flex-shrink:0;
+  }
+  .boxrow-del:active{ background: var(--line); }
+
+  /* ---------- Cut list table ---------- */
+  .table-wrap{ overflow-x:auto; margin-top:2px; }
+  table.cutlist{ border-collapse:collapse; width:100%; font-size:13px; }
+  table.cutlist th{
+    text-align:left;
+    font-size:11px;
+    letter-spacing:0.05em;
+    text-transform:uppercase;
+    color: var(--display-dim);
+    padding:6px 8px;
+    border-bottom:1px solid var(--line);
+    white-space:nowrap;
+  }
+  table.cutlist td{ padding:8px; border-bottom:1px solid var(--line); vertical-align:top; color: var(--cream); }
+  table.cutlist td.cutat{ font-family:'SF Mono','Menlo',monospace; white-space:nowrap; }
+  table.cutlist td.setby{ font-size:12px; color: var(--display-dim); }
+  table.cutlist td.partname{ min-width:96px; }
+  table.cutlist tr.est td{ color:#ffd7d8; }
+  .cab-tot{ font-size:13px; color: var(--cream); line-height:1.65; margin-top:14px; }
+  .cab-tot .k{ color: var(--display-dim); }
+  .cab-tot b{ font-family:'SF Mono','Menlo',monospace; font-weight:600; }
+  .row-btns{ display:flex; gap:8px; margin-top:14px; }
+  .cab-copy{
+    flex:1;
+    background: var(--sky-blue);
+    border:none;
+    color:#06131f;
+    border-radius:8px;
+    padding:11px;
+    font-size:14px;
+    font-weight:600;
+  }
+  .cab-copy:active{ background: var(--sky-blue-press); }
+  .cab-save{
+    flex:1;
+    background: var(--dodger-blue);
+    border:none;
+    color: var(--cream);
+    border-radius:8px;
+    padding:11px;
+    font-size:14px;
+    font-weight:600;
+  }
+  .cab-save:active{ background: var(--dodger-blue-press); }
+
+  /* ---------- Cabinet history rows ---------- */
+  .cabhist-item{
+    padding: 11px 10px;
+    border-bottom: 1px solid var(--line);
+  }
+  .cabhist-meta{
+    font-family:'SF Mono','Menlo',monospace;
+    font-size:12px;
+    color: var(--display-dim);
+  }
+  .cabhist-title{
+    font-family:'SF Mono','Menlo',monospace;
+    font-size:15px;
+    color: var(--display-fg);
+    font-weight:600;
+    margin-top:2px;
+  }
+  .cabhist-btns{ display:flex; gap:8px; margin-top:9px; }
+  .cabhist-btns .cab-copy{ flex:1; padding:8px; font-size:12px; }
+  .cabhist-btns .cab-save{ flex:1; padding:8px; font-size:12px; }
+
+  /* ---------- Cabinet settings rows ---------- */
+  .settings-body{ overflow-y:auto; min-height:0; }
+  .settings-row.stack{ display:block; }
+  .cab-set-head{
+    font-size:12px;
+    letter-spacing:0.06em;
+    text-transform:uppercase;
+    color: var(--sky-blue);
+    margin: 20px 0 0 0;
+    padding-bottom:6px;
+    border-bottom:1px solid var(--line);
+  }
+  .set-input-wrap{ display:flex; gap:8px; margin-top:9px; align-items:center; }
+  .set-input-wrap .cab-in{ font-size:15px; padding:8px 10px; flex:1; min-width:0; }
+  .set-x{ color: var(--display-dim); font-size:14px; flex-shrink:0; }
 </style>
 </head>
 <body>
@@ -282,12 +494,16 @@
     <button class="iconbtn" id="historyBtn" aria-label="History">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v5h5"/><path d="M3.05 13A9 9 0 1 0 6 5.3L3 8"/><path d="M12 7v5l4 2"/></svg>
     </button>
-    <div class="title">INCH CALC</div>
+    <div class="tabs">
+      <button class="tab active" data-screen="calc">INCH</button>
+      <button class="tab" data-screen="cabinet">CABINET</button>
+    </div>
     <button class="iconbtn" id="settingsBtn" aria-label="Settings">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.6 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
     </button>
   </div>
 
+  <div class="screen show" id="calcScreen">
   <div class="display">
     <div class="expr" id="exprLine">&nbsp;</div>
     <div class="main-val" id="mainVal">0"</div>
@@ -336,15 +552,82 @@
       <button class="key k-frac f16" data-frac="15/16">15/16</button>
     </div>
   </div>
+  </div>
+
+  <div class="screen" id="cabinetScreen">
+    <div class="cab-scroll">
+
+      <div class="cab-warn" id="cabSetupWarn" style="display:none"></div>
+
+      <div class="cab-section">
+        <div class="cab-h">Bottom method</div>
+        <div class="seg">
+          <button class="seg-btn active" data-bm="surface">Surface-mount</button>
+          <button class="seg-btn" data-bm="dado" disabled>Dado (captured)</button>
+        </div>
+        <div class="cab-note">Dado (captured) is coming soon &mdash; it needs a router groove width and a setback, and neither has been set. Nothing is guessed for it.</div>
+      </div>
+
+      <div class="cab-section">
+        <div class="cab-h">Opening</div>
+
+        <label class="cab-field">
+          <span class="cab-lab">Opening width</span>
+          <input class="cab-in" id="cabOpenW" type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="e.g. 24 1/2">
+        </label>
+
+        <div class="seg seg-sm">
+          <button class="seg-btn active" data-hmode="single">Single box</button>
+          <button class="seg-btn" data-hmode="stack">Stacked boxes</button>
+        </div>
+
+        <div id="singleWrap">
+          <label class="cab-field">
+            <span class="cab-lab">Opening height</span>
+            <input class="cab-in" id="cabOpenH" type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="e.g. 6">
+          </label>
+        </div>
+
+        <div id="stackWrap" style="display:none">
+          <label class="cab-field">
+            <span class="cab-lab">Opening height <span class="cab-hint">(total, optional &mdash; used only to check the stack)</span></span>
+            <input class="cab-in" id="cabOpenHTotal" type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="e.g. 30">
+          </label>
+          <span class="cab-lab">Box heights</span>
+          <div id="boxRows"></div>
+          <button class="cab-btn-sm" id="addBoxRow">+ Add box</button>
+          <div class="cab-note" id="stackSum"></div>
+        </div>
+      </div>
+
+      <div class="cab-section">
+        <div class="cab-h">Depth &amp; allowance</div>
+        <label class="cab-field">
+          <span class="cab-lab">Depth <span class="cab-hint" id="depthHint"></span></span>
+          <input class="cab-in" id="cabDepth" type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="blank = use saved slide length">
+        </label>
+        <label class="cab-field">
+          <span class="cab-lab">Bottom trim allowance <span class="cab-hint">(taken off each dimension)</span></span>
+          <input class="cab-in" id="cabTrim" type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="1/16">
+        </label>
+      </div>
+
+      <button class="cab-go" id="cabCalcBtn">Calculate cut list</button>
+
+      <div class="cab-section" id="cabResults" style="display:none"></div>
+
+    </div>
+  </div>
 
   <div class="overlay" id="overlay"></div>
 
   <div class="sheet" id="historySheet">
     <div class="sheet-head">
-      <h2>History</h2>
+      <h2 id="historySheetTitle">History</h2>
       <button class="sheet-close" data-close="history">Done</button>
     </div>
     <div class="history-list" id="historyList"></div>
+    <div class="history-list" id="cabHistoryList" style="display:none"></div>
   </div>
 
   <div class="sheet" id="settingsSheet">
@@ -365,7 +648,53 @@
           <option value="64">1/64"</option>
         </select>
       </div>
-      <button class="danger-btn" id="clearHistoryBtn">Clear All History</button>
+
+      <div class="cab-set-head">Cabinet Calculator</div>
+
+      <div class="settings-row stack">
+        <div class="settings-label">Plywood thickness</div>
+        <div class="settings-sub">Measured/actual thickness, not nominal &mdash; caliper the sheet you are cutting.</div>
+        <div class="set-input-wrap">
+          <input class="cab-in" id="setPlyThick" type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="not set">
+          <select class="precision" id="setPlyUnit">
+            <option value="in">in</option>
+            <option value="mm">mm</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="settings-row stack">
+        <div class="settings-label">Drawer slide length</div>
+        <div class="settings-sub">Inches. Used as the default box depth.</div>
+        <div class="set-input-wrap">
+          <input class="cab-in" id="setSlideLen" type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="not set">
+        </div>
+      </div>
+
+      <div class="settings-row stack">
+        <div class="settings-label">Slide clearance per side</div>
+        <div class="settings-sub">Inches. Taken off each side of the opening width.</div>
+        <div class="set-input-wrap">
+          <input class="cab-in" id="setSlideClear" type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="not set">
+        </div>
+      </div>
+
+      <div class="settings-row stack">
+        <div class="settings-label">Sheet size</div>
+        <div class="settings-sub">Width &times; height of the sheet you buy. Used only for the sheet count.</div>
+        <div class="set-input-wrap">
+          <input class="cab-in" id="setSheetW" type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="width">
+          <span class="set-x">&times;</span>
+          <input class="cab-in" id="setSheetH" type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="height">
+          <select class="precision" id="setSheetUnit">
+            <option value="in">in</option>
+            <option value="mm">mm</option>
+          </select>
+        </div>
+      </div>
+
+      <button class="danger-btn" id="clearHistoryBtn">Clear Inch History</button>
+      <button class="danger-btn" id="clearCabHistoryBtn">Clear Cabinet History</button>
     </div>
   </div>
 
@@ -642,7 +971,12 @@
   }
 
   document.getElementById('historyBtn').addEventListener('click', ()=>{
-    renderHistory();
+    const cab = (typeof cabScreen !== 'undefined') && cabScreen === 'cabinet';
+    document.getElementById('historySheetTitle').textContent =
+      cab ? 'Cabinet History' : 'History';
+    historyList.style.display = cab ? 'none' : '';
+    cabHistoryList.style.display = cab ? '' : 'none';
+    if (cab) renderCabHistory(); else renderHistory();
     openSheet(historySheet);
   });
   document.getElementById('settingsBtn').addEventListener('click', ()=> openSheet(settingsSheet));
@@ -726,7 +1060,699 @@
     precision = parseInt(precisionSelect.value, 10);
     localStorage.setItem(PREC_KEY, String(precision));
     render();
+    cabOnPrecisionChange();
   });
+
+  // ==================================================================
+  //  Cabinet Calculator
+  // ==================================================================
+  const CAB_SET_KEY  = 'cabinetcalc_settings_v1';
+  const CAB_HIST_KEY = 'cabinetcalc_history_v1';
+
+  const CAB_DEFAULTS = {
+    plyThick: '', plyUnit: 'in',
+    slideLen: '',
+    slideClear: '',
+    sheetW: '', sheetH: '', sheetUnit: 'in',
+    trim: '1/16'
+  };
+
+  let cabSettings = Object.assign({}, CAB_DEFAULTS,
+    JSON.parse(localStorage.getItem(CAB_SET_KEY) || '{}'));
+  let cabHistory = JSON.parse(localStorage.getItem(CAB_HIST_KEY) || '[]');
+
+  let cabScreen = 'calc';
+  let cabHeightMode = 'single';
+  let cabLast = null;
+
+  // ---------- Parsing ----------
+  // Accepts 24, 24.5, 1/2, 24 1/2, 24-1/2, with or without a trailing inch mark.
+  function parseDim(str){
+    if (str === null || str === undefined) return NaN;
+    let s = String(str).trim();
+    if (!s) return NaN;
+    let neg = false;
+    if (s.charAt(0) === '-'){ neg = true; s = s.slice(1); }
+    s = s.replace(/["″”]/g, '').replace(/-/g, ' ').trim();
+    if (!s) return NaN;
+    const parts = s.split(/\s+/);
+    if (parts.length > 2) return NaN;
+    let total = 0;
+    for (let i = 0; i < parts.length; i++){
+      const p = parts[i];
+      if (p.indexOf('/') !== -1){
+        const m = p.match(/^(\d+)\/(\d+)$/);
+        if (!m) return NaN;
+        const d = parseInt(m[2], 10);
+        if (d === 0) return NaN;
+        total += parseInt(m[1], 10) / d;
+      } else {
+        if (!/^\d*\.?\d+$/.test(p) && !/^\d+\.$/.test(p)) return NaN;
+        total += parseFloat(p);
+      }
+    }
+    return neg ? -total : total;
+  }
+
+  // A saved setting plus its unit, returned in inches.
+  function settingInches(raw, unit){
+    const v = parseDim(raw);
+    if (!isFinite(v)) return NaN;
+    return unit === 'mm' ? v / 25.4 : v;
+  }
+
+  function fmtNum(v, dp){
+    return Number(v.toFixed(dp === undefined ? 2 : dp)).toString();
+  }
+
+  // Part letters: A, B, C ... skipping I.
+  const CAB_LETTERS = 'ABCDEFGHJKLMNOPQRSTUVWXYZ';
+  function partLetter(i){
+    const n = CAB_LETTERS.length;
+    if (i < n) return CAB_LETTERS.charAt(i);
+    return CAB_LETTERS.charAt(Math.floor(i / n) - 1) + CAB_LETTERS.charAt(i % n);
+  }
+
+  // ---------- Element refs ----------
+  const cabSetupWarn = document.getElementById('cabSetupWarn');
+  const cabOpenW     = document.getElementById('cabOpenW');
+  const cabOpenH     = document.getElementById('cabOpenH');
+  const cabOpenHTot  = document.getElementById('cabOpenHTotal');
+  const cabDepth     = document.getElementById('cabDepth');
+  const cabTrim      = document.getElementById('cabTrim');
+  const singleWrap   = document.getElementById('singleWrap');
+  const stackWrap    = document.getElementById('stackWrap');
+  const boxRows      = document.getElementById('boxRows');
+  const stackSum     = document.getElementById('stackSum');
+  const depthHint    = document.getElementById('depthHint');
+  const cabResults   = document.getElementById('cabResults');
+  const cabHistoryList = document.getElementById('cabHistoryList');
+
+  const setFields = {
+    plyThick:   document.getElementById('setPlyThick'),
+    plyUnit:    document.getElementById('setPlyUnit'),
+    slideLen:   document.getElementById('setSlideLen'),
+    slideClear: document.getElementById('setSlideClear'),
+    sheetW:     document.getElementById('setSheetW'),
+    sheetH:     document.getElementById('setSheetH'),
+    sheetUnit:  document.getElementById('setSheetUnit')
+  };
+
+  // ---------- Settings persistence ----------
+  function saveCabSettings(){
+    localStorage.setItem(CAB_SET_KEY, JSON.stringify(cabSettings));
+  }
+
+  function loadCabSettingsIntoForm(){
+    Object.keys(setFields).forEach(function(k){
+      if (setFields[k]) setFields[k].value = cabSettings[k] || CAB_DEFAULTS[k];
+    });
+    cabTrim.value = cabSettings.trim;
+  }
+
+  Object.keys(setFields).forEach(function(k){
+    const el = setFields[k];
+    if (!el) return;
+    const ev = el.tagName === 'SELECT' ? 'change' : 'input';
+    el.addEventListener(ev, function(){
+      cabSettings[k] = el.value.trim();
+      saveCabSettings();
+      refreshSetupWarn();
+      updateDepthHint();
+    });
+  });
+
+  cabTrim.addEventListener('input', function(){
+    cabSettings.trim = cabTrim.value.trim();
+    saveCabSettings();
+  });
+
+  // ---------- Setup gate ----------
+  function missingSettings(){
+    const miss = [];
+    if (!isFinite(settingInches(cabSettings.plyThick, cabSettings.plyUnit)))
+      miss.push('Plywood thickness (measured, not nominal)');
+    if (!isFinite(parseDim(cabSettings.slideClear)))
+      miss.push('Drawer slide clearance per side');
+    if (!isFinite(parseDim(cabSettings.slideLen)) && !isFinite(parseDim(cabDepth.value)))
+      miss.push('Drawer slide length (or type a depth on this screen)');
+    return miss;
+  }
+
+  function refreshSetupWarn(){
+    const miss = missingSettings();
+    cabSetupWarn.innerHTML = '';
+    if (miss.length === 0){ cabSetupWarn.style.display = 'none'; return; }
+    cabSetupWarn.style.display = 'block';
+    const head = document.createElement('div');
+    head.textContent = 'Fill these in under Settings before trusting any result:';
+    const ul = document.createElement('ul');
+    miss.forEach(function(m){
+      const li = document.createElement('li');
+      li.textContent = m;
+      ul.appendChild(li);
+    });
+    cabSetupWarn.appendChild(head);
+    cabSetupWarn.appendChild(ul);
+  }
+
+  function updateDepthHint(){
+    const sl = parseDim(cabSettings.slideLen);
+    depthHint.textContent = isFinite(sl)
+      ? '(defaults to slide length ' + formatInches(sl) + ')'
+      : '(no slide length saved)';
+  }
+
+  // ---------- Stacked box height rows ----------
+  function addBoxRow(value){
+    const row = document.createElement('div');
+    row.className = 'boxrow';
+
+    const tag = document.createElement('span');
+    tag.className = 'boxrow-tag';
+
+    const inp = document.createElement('input');
+    inp.className = 'cab-in boxheight';
+    inp.type = 'text';
+    inp.inputMode = 'text';
+    inp.autocomplete = 'off';
+    inp.spellcheck = false;
+    inp.placeholder = 'height';
+    if (value !== undefined) inp.value = value;
+    inp.addEventListener('input', updateStackSum);
+
+    const del = document.createElement('button');
+    del.className = 'boxrow-del';
+    del.textContent = '✕';
+    del.addEventListener('click', function(){
+      row.remove();
+      renumberBoxRows();
+      updateStackSum();
+    });
+
+    row.appendChild(tag);
+    row.appendChild(inp);
+    row.appendChild(del);
+    boxRows.appendChild(row);
+    renumberBoxRows();
+    updateStackSum();
+  }
+
+  function renumberBoxRows(){
+    Array.prototype.forEach.call(boxRows.querySelectorAll('.boxrow'), function(r, i){
+      r.querySelector('.boxrow-tag').textContent = 'Box ' + (i + 1);
+    });
+  }
+
+  function boxHeightValues(){
+    return Array.prototype.map.call(
+      boxRows.querySelectorAll('.boxheight'),
+      function(el){ return el.value.trim(); });
+  }
+
+  function updateStackSum(){
+    const vals = boxHeightValues().filter(function(v){ return v !== ''; });
+    if (vals.length === 0){ stackSum.textContent = ''; return; }
+    let sum = 0, bad = false;
+    vals.forEach(function(v){
+      const n = parseDim(v);
+      if (isFinite(n)) sum += n; else bad = true;
+    });
+    if (bad){ stackSum.textContent = 'One of the box heights cannot be read.'; return; }
+    let txt = 'Box heights total ' + formatInches(sum) + '.';
+    const tot = parseDim(cabOpenHTot.value);
+    if (isFinite(tot)){
+      const diff = tot - sum;
+      if (Math.abs(diff) < 1/64){
+        txt += ' Matches the opening exactly.';
+      } else if (diff > 0){
+        txt += ' Opening is ' + formatInches(tot) + ', so ' + formatInches(diff) + ' is left over.';
+      } else {
+        txt += ' Opening is ' + formatInches(tot) + ', so the stack is over by ' + formatInches(-diff) + '.';
+      }
+    }
+    stackSum.textContent = txt;
+  }
+
+  document.getElementById('addBoxRow').addEventListener('click', function(){ addBoxRow(); });
+  cabOpenHTot.addEventListener('input', updateStackSum);
+
+  document.querySelectorAll('[data-hmode]').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      cabHeightMode = btn.dataset.hmode;
+      document.querySelectorAll('[data-hmode]').forEach(function(b){
+        b.classList.toggle('active', b === btn);
+      });
+      singleWrap.style.display = cabHeightMode === 'single' ? '' : 'none';
+      stackWrap.style.display  = cabHeightMode === 'stack'  ? '' : 'none';
+      if (cabHeightMode === 'stack' && boxRows.children.length === 0){
+        addBoxRow();
+        addBoxRow();
+      }
+    });
+  });
+
+  // ---------- The maths (surface-mount only) ----------
+  function cabCompute(){
+    const miss = missingSettings();
+    if (miss.length) return { error: 'Still missing: ' + miss.join('; ') + '.' };
+
+    const thickness = settingInches(cabSettings.plyThick, cabSettings.plyUnit);
+    const clearance = parseDim(cabSettings.slideClear);
+    const slideLen  = parseDim(cabSettings.slideLen);
+
+    const openW = parseDim(cabOpenW.value);
+    if (!isFinite(openW)) return { error: 'Enter an opening width.' };
+
+    const depthOverride = parseDim(cabDepth.value);
+    const depth = isFinite(depthOverride) ? depthOverride : slideLen;
+    if (!isFinite(depth)) return { error: 'Enter a depth, or save a slide length in Settings.' };
+
+    let trim = parseDim(cabSettings.trim);
+    if (!isFinite(trim)) trim = 0;
+
+    let heights = [];
+    let openH = NaN;
+    if (cabHeightMode === 'single'){
+      openH = parseDim(cabOpenH.value);
+      if (!isFinite(openH)) return { error: 'Enter an opening height.' };
+      heights = [openH];
+    } else {
+      const raw = boxHeightValues().filter(function(v){ return v !== ''; });
+      if (raw.length === 0) return { error: 'Add at least one box height.' };
+      for (let i = 0; i < raw.length; i++){
+        const n = parseDim(raw[i]);
+        if (!isFinite(n)) return { error: 'Box height "' + raw[i] + '" cannot be read.' };
+        heights.push(n);
+      }
+      openH = parseDim(cabOpenHTot.value);
+    }
+
+    // Surface-mount
+    const boxW    = openW - (2 * clearance);      // box outside width
+    const fbLen   = boxW - (2 * thickness);       // front/back length
+    const sideLen = depth;                        // sides run the full depth
+    const botW    = boxW - trim;                  // bottom, estimate only
+    const botD    = depth - trim;
+
+    if (boxW <= 0)  return { error: 'Opening width minus the two clearances is zero or negative.' };
+    if (fbLen <= 0) return { error: 'Box width minus two plywood thicknesses is zero or negative.' };
+
+    const parts = [];
+    const multi = heights.length > 1;
+    let li = 0;
+
+    heights.forEach(function(h, bi){
+      const pre = multi ? ('Box ' + (bi + 1) + ' — ') : '';
+      parts.push({
+        letter: partLetter(li++),
+        name: pre + 'Sides',
+        qty: 2,
+        w: sideLen, hgt: h,
+        cutAt: formatInches(sideLen) + ' × ' + formatInches(h),
+        setBy: 'FIXED — slide length (depth) × box height',
+        est: false
+      });
+      parts.push({
+        letter: partLetter(li++),
+        name: pre + 'Front & back',
+        qty: 2,
+        w: fbLen, hgt: h,
+        cutAt: formatInches(fbLen) + ' × ' + formatInches(h),
+        setBy: 'opening width − clearances − thickness',
+        est: false
+      });
+      parts.push({
+        letter: partLetter(li++),
+        name: pre + 'Bottom',
+        qty: 1,
+        w: botW, hgt: botD,
+        cutAt: formatInches(botW) + ' × ' + formatInches(botD),
+        setBy: 'ESTIMATE — box outside size less ' + formatInches(trim) + ' trim; confirm on the glued box',
+        est: true
+      });
+    });
+
+    let areaIn2 = 0;
+    parts.forEach(function(p){ areaIn2 += p.w * p.hgt * p.qty; });
+
+    const sheetW = settingInches(cabSettings.sheetW, cabSettings.sheetUnit);
+    const sheetH = settingInches(cabSettings.sheetH, cabSettings.sheetUnit);
+    let sheetArea = NaN, sheets = NaN;
+    if (isFinite(sheetW) && isFinite(sheetH) && sheetW > 0 && sheetH > 0){
+      sheetArea = sheetW * sheetH;
+      sheets = Math.ceil(areaIn2 / sheetArea);
+    }
+
+    return {
+      t: Date.now(),
+      method: 'Surface-mount',
+      inputs: {
+        openW: openW, openH: openH, heights: heights,
+        depth: depth, trim: trim,
+        thickness: thickness, clearance: clearance, slideLen: slideLen,
+        heightMode: cabHeightMode,
+        depthOverridden: isFinite(depthOverride),
+        rawOpenW: cabOpenW.value.trim(),
+        rawOpenH: cabOpenH.value.trim(),
+        rawOpenHTot: cabOpenHTot.value.trim(),
+        rawDepth: cabDepth.value.trim(),
+        rawHeights: boxHeightValues()
+      },
+      parts: parts,
+      areaIn2: areaIn2,
+      sheetW: sheetW, sheetH: sheetH, sheetArea: sheetArea, sheets: sheets,
+      plyUnitLabel: cabSettings.plyUnit,
+      plyRaw: cabSettings.plyThick
+    };
+  }
+
+  // ---------- Rendering the cut list ----------
+  function renderCabResults(){
+    cabResults.innerHTML = '';
+    if (!cabLast){ cabResults.style.display = 'none'; return; }
+    cabResults.style.display = '';
+
+    if (cabLast.error){
+      const e = document.createElement('div');
+      e.className = 'cab-warn';
+      e.style.marginBottom = '0';
+      e.textContent = cabLast.error;
+      cabResults.appendChild(e);
+      return;
+    }
+
+    const h = document.createElement('div');
+    h.className = 'cab-h';
+    h.textContent = 'Cut list — surface-mount';
+    cabResults.appendChild(h);
+
+    const wrap = document.createElement('div');
+    wrap.className = 'table-wrap';
+    const table = document.createElement('table');
+    table.className = 'cutlist';
+
+    const thead = document.createElement('thead');
+    const htr = document.createElement('tr');
+    ['Part', 'Qty', 'Cut at', 'Set by'].forEach(function(t){
+      const th = document.createElement('th');
+      th.textContent = t;
+      htr.appendChild(th);
+    });
+    thead.appendChild(htr);
+    table.appendChild(thead);
+
+    const tbody = document.createElement('tbody');
+    cabLast.parts.forEach(function(p){
+      const tr = document.createElement('tr');
+      if (p.est) tr.className = 'est';
+
+      const c1 = document.createElement('td');
+      c1.className = 'partname';
+      c1.textContent = p.letter + ' — ' + p.name;
+
+      const c2 = document.createElement('td');
+      c2.textContent = String(p.qty);
+
+      const c3 = document.createElement('td');
+      c3.className = 'cutat';
+      c3.textContent = p.cutAt;
+
+      const c4 = document.createElement('td');
+      c4.className = 'setby';
+      c4.textContent = p.setBy;
+
+      tr.appendChild(c1); tr.appendChild(c2); tr.appendChild(c3); tr.appendChild(c4);
+      tbody.appendChild(tr);
+    });
+    table.appendChild(tbody);
+    wrap.appendChild(table);
+    cabResults.appendChild(wrap);
+
+    const est = document.createElement('div');
+    est.className = 'cab-warn';
+    est.style.margin = '12px 0 0 0';
+    est.textContent = 'The bottom is an ESTIMATE. Measure the glued-up box and confirm before cutting it.';
+    cabResults.appendChild(est);
+
+    const tot = document.createElement('div');
+    tot.className = 'cab-tot';
+    const sqft = cabLast.areaIn2 / 144;
+    let html = '<span class="k">Plywood area:</span> <b>' + fmtNum(sqft) + ' sq ft</b> '
+             + '<span class="k">(' + fmtNum(cabLast.areaIn2, 0) + ' sq in)</span>';
+    if (isFinite(cabLast.sheetArea)){
+      html += '<br><span class="k">Sheet:</span> <b>' + formatInches(cabLast.sheetW) + ' × '
+            + formatInches(cabLast.sheetH) + '</b> <span class="k">('
+            + fmtNum(cabLast.sheetArea / 144) + ' sq ft)</span>';
+      html += '<br><span class="k">Sheets needed:</span> <b>' + cabLast.sheets + '</b>'
+            + '<br><span class="k">Bare area only — no allowance for nesting, grain direction or kerf.</span>';
+    } else {
+      html += '<br><span class="k">Sheet count: set a sheet size in Settings.</span>';
+    }
+    tot.innerHTML = html;
+    cabResults.appendChild(tot);
+
+    const btns = document.createElement('div');
+    btns.className = 'row-btns';
+
+    const saveBtn = document.createElement('button');
+    saveBtn.className = 'cab-save';
+    saveBtn.textContent = 'Save to history';
+    saveBtn.addEventListener('click', function(){
+      cabAddHistory(cabLast);
+      saveBtn.textContent = 'Saved ✓';
+      setTimeout(function(){ saveBtn.textContent = 'Save to history'; }, 1400);
+    });
+
+    const copyBtn = document.createElement('button');
+    copyBtn.className = 'cab-copy';
+    copyBtn.textContent = 'Copy for vault';
+    copyBtn.addEventListener('click', function(){
+      copyText(cabMarkdown(cabLast), copyBtn, 'Copy for vault');
+    });
+
+    btns.appendChild(saveBtn);
+    btns.appendChild(copyBtn);
+    cabResults.appendChild(btns);
+  }
+
+  // Rounding is display-only, so a precision change just recomputes the strings.
+  function cabOnPrecisionChange(){
+    if (cabLast && !cabLast.error){
+      const fresh = cabCompute();
+      if (!fresh.error) cabLast = fresh;
+    }
+    renderCabResults();
+    updateDepthHint();
+    updateStackSum();
+    renderCabHistory();
+  }
+
+  // ---------- Markdown for the clipboard ----------
+  function cabMarkdown(r){
+    const d = new Date(r.t);
+    const iso = d.getFullYear() + '-'
+      + String(d.getMonth() + 1).padStart(2, '0') + '-'
+      + String(d.getDate()).padStart(2, '0');
+
+    const L = [];
+    L.push('## Cabinet cut list — ' + iso);
+    L.push('');
+    L.push('**Method:** ' + r.method + ' bottom');
+    L.push('**Opening width:** ' + formatInches(r.inputs.openW));
+    if (r.inputs.heightMode === 'single'){
+      L.push('**Opening height:** ' + formatInches(r.inputs.openH));
+    } else {
+      L.push('**Box heights:** ' + r.inputs.heights.map(formatInches).join(' + '));
+      if (isFinite(r.inputs.openH)){
+        L.push('**Opening height (total):** ' + formatInches(r.inputs.openH));
+      }
+    }
+    L.push('**Depth:** ' + formatInches(r.inputs.depth)
+      + (r.inputs.depthOverridden ? ' (typed override)' : ' (slide length)'));
+    L.push('**Plywood thickness (measured):** ' + r.plyRaw + ' ' + r.plyUnitLabel
+      + ' = ' + fmtNum(r.inputs.thickness, 3) + '"');
+    L.push('**Slide clearance per side:** ' + formatInches(r.inputs.clearance));
+    L.push('**Bottom trim allowance:** ' + formatInches(r.inputs.trim));
+    L.push('');
+    L.push('| Part | Qty | Cut at | Set by |');
+    L.push('|---|---|---|---|');
+    r.parts.forEach(function(p){
+      L.push('| ' + p.letter + ' — ' + p.name + ' | ' + p.qty + ' | ' + p.cutAt + ' | ' + p.setBy + ' |');
+    });
+    L.push('');
+    L.push('**Plywood area:** ' + fmtNum(r.areaIn2 / 144) + ' sq ft ('
+      + fmtNum(r.areaIn2, 0) + ' sq in)');
+    if (isFinite(r.sheetArea)){
+      L.push('**Sheets:** ' + r.sheets + ' at ' + formatInches(r.sheetW) + ' × '
+        + formatInches(r.sheetH) + ' — bare area only, no nesting, grain or kerf allowance');
+    } else {
+      L.push('**Sheets:** no sheet size saved');
+    }
+    L.push('');
+    L.push('> The bottom is an ESTIMATE. Measure the glued-up box and confirm before cutting it.');
+    return L.join('\n');
+  }
+
+  function copyText(text, btn, restore){
+    function done(ok){
+      if (!btn) return;
+      btn.textContent = ok ? 'Copied ✓' : 'Copy failed';
+      setTimeout(function(){ btn.textContent = restore; }, 1400);
+    }
+    function fallback(){
+      try{
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        ta.setSelectionRange(0, text.length);
+        const ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+        done(ok);
+      } catch (e){ done(false); }
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(function(){ done(true); }, fallback);
+    } else {
+      fallback();
+    }
+  }
+
+  // ---------- Cabinet history ----------
+  function cabAddHistory(r){
+    const rec = JSON.parse(JSON.stringify(r));
+    cabHistory.unshift(rec);
+    if (cabHistory.length > 100) cabHistory = cabHistory.slice(0, 100);
+    localStorage.setItem(CAB_HIST_KEY, JSON.stringify(cabHistory));
+    renderCabHistory();
+  }
+
+  function renderCabHistory(){
+    cabHistoryList.innerHTML = '';
+    if (cabHistory.length === 0){
+      const empty = document.createElement('div');
+      empty.className = 'hist-empty';
+      empty.textContent = 'No cabinet calculations yet';
+      cabHistoryList.appendChild(empty);
+      return;
+    }
+    cabHistory.forEach(function(item, idx){
+      const row = document.createElement('div');
+      row.className = 'cabhist-item';
+
+      const d = new Date(item.t);
+      const meta = document.createElement('div');
+      meta.className = 'cabhist-meta';
+      meta.textContent = d.toLocaleDateString() + ' · ' + item.method
+        + ' · ' + item.parts.length + ' parts';
+
+      const hs = item.inputs.heights || [];
+      const title = document.createElement('div');
+      title.className = 'cabhist-title';
+      title.textContent = formatInches(item.inputs.openW) + ' W × '
+        + (hs.length > 1 ? hs.map(formatInches).join(' + ') : formatInches(hs[0]))
+        + ' · ' + formatInches(item.inputs.depth) + ' deep';
+
+      const btns = document.createElement('div');
+      btns.className = 'cabhist-btns';
+
+      const loadBtn = document.createElement('button');
+      loadBtn.className = 'cab-save';
+      loadBtn.textContent = 'Load';
+      loadBtn.addEventListener('click', function(){
+        cabLoadRecord(item);
+        closeSheets();
+      });
+
+      const copyBtn = document.createElement('button');
+      copyBtn.className = 'cab-copy';
+      copyBtn.textContent = 'Copy for vault';
+      copyBtn.addEventListener('click', function(){
+        copyText(cabMarkdown(item), copyBtn, 'Copy for vault');
+      });
+
+      const delBtn = document.createElement('button');
+      delBtn.className = 'hist-del';
+      delBtn.textContent = '✕';
+      delBtn.addEventListener('click', function(){
+        cabHistory.splice(idx, 1);
+        localStorage.setItem(CAB_HIST_KEY, JSON.stringify(cabHistory));
+        renderCabHistory();
+      });
+
+      btns.appendChild(loadBtn);
+      btns.appendChild(copyBtn);
+      btns.appendChild(delBtn);
+
+      row.appendChild(meta);
+      row.appendChild(title);
+      row.appendChild(btns);
+      cabHistoryList.appendChild(row);
+    });
+  }
+
+  function cabLoadRecord(item){
+    const i = item.inputs;
+    cabOpenW.value = i.rawOpenW || '';
+    cabDepth.value = i.rawDepth || '';
+    const target = i.heightMode === 'stack' ? 'stack' : 'single';
+    document.querySelectorAll('[data-hmode]').forEach(function(b){
+      if (b.dataset.hmode === target) b.click();
+    });
+    if (target === 'single'){
+      cabOpenH.value = i.rawOpenH || '';
+    } else {
+      cabOpenHTot.value = i.rawOpenHTot || '';
+      boxRows.innerHTML = '';
+      const src = (i.rawHeights && i.rawHeights.length)
+        ? i.rawHeights
+        : (i.heights || []).map(String);
+      src.forEach(function(v){ addBoxRow(v); });
+    }
+    showScreen('cabinet');
+    cabLast = cabCompute();
+    renderCabResults();
+  }
+
+  document.getElementById('clearCabHistoryBtn').addEventListener('click', function(){
+    cabHistory = [];
+    localStorage.setItem(CAB_HIST_KEY, JSON.stringify(cabHistory));
+    renderCabHistory();
+  });
+
+  // ---------- Screen switching ----------
+  function showScreen(name){
+    cabScreen = name;
+    document.getElementById('calcScreen').classList.toggle('show', name === 'calc');
+    document.getElementById('cabinetScreen').classList.toggle('show', name === 'cabinet');
+    document.querySelectorAll('[data-screen]').forEach(function(b){
+      b.classList.toggle('active', b.dataset.screen === name);
+    });
+    if (name === 'cabinet'){
+      refreshSetupWarn();
+      updateDepthHint();
+    }
+  }
+
+  document.querySelectorAll('[data-screen]').forEach(function(btn){
+    btn.addEventListener('click', function(){ showScreen(btn.dataset.screen); });
+  });
+
+  document.getElementById('cabCalcBtn').addEventListener('click', function(){
+    cabLast = cabCompute();
+    renderCabResults();
+    refreshSetupWarn();
+    cabResults.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  });
+
+  // ---------- Init ----------
+  loadCabSettingsIntoForm();
+  refreshSetupWarn();
+  updateDepthHint();
+  renderCabHistory();
 
   render();
   renderHistory();
