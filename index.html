@@ -563,9 +563,20 @@
         <div class="cab-h">Bottom method</div>
         <div class="seg">
           <button class="seg-btn active" data-bm="surface">Surface-mount</button>
-          <button class="seg-btn" data-bm="dado" disabled>Dado (captured)</button>
+          <button class="seg-btn" data-bm="dado">Dado (captured)</button>
         </div>
-        <div class="cab-note">Dado (captured) is coming soon &mdash; it needs a router groove width and a setback, and neither has been set. Nothing is guessed for it.</div>
+        <div class="cab-note" id="bmNote"></div>
+        <div id="dadoWrap" style="display:none; margin-top:12px">
+          <label class="cab-field">
+            <span class="cab-lab">Groove depth <span class="cab-hint">(Alm Fab &sect;2.4: 1/4")</span></span>
+            <input class="cab-in" id="cabDadoDepth" type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="1/4">
+          </label>
+          <label class="cab-field">
+            <span class="cab-lab">Groove setback from bottom edge <span class="cab-hint">(Alm Fab &sect;2.4: 1/4")</span></span>
+            <input class="cab-in" id="cabDadoSetback" type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="1/4">
+          </label>
+          <div class="cab-note">Groove <b>width</b> is the measured bottom-panel thickness from Settings, not a nominal figure. Alm Fab: <i>&ldquo;1/4&quot; plywood is often thinner than what it&rsquo;s supposed to be&hellip; it should insert easily without pressure, but have play side to side.&rdquo;</i></div>
+        </div>
       </div>
 
       <div class="cab-section">
@@ -573,7 +584,7 @@
 
         <label class="cab-field">
           <span class="cab-lab">Opening width</span>
-          <input class="cab-in" id="cabOpenW" type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="e.g. 24 1/2">
+          <input class="cab-in" id="cabOpenW" type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="e.g. 19 5/16">
         </label>
 
         <div class="seg seg-sm">
@@ -586,6 +597,7 @@
             <span class="cab-lab">Opening height</span>
             <input class="cab-in" id="cabOpenH" type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="e.g. 6">
           </label>
+          <div class="cab-note" id="heightClearNote"></div>
         </div>
 
         <div id="stackWrap" style="display:none">
@@ -593,7 +605,7 @@
             <span class="cab-lab">Opening height <span class="cab-hint">(total, optional &mdash; used only to check the stack)</span></span>
             <input class="cab-in" id="cabOpenHTotal" type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="e.g. 30">
           </label>
-          <span class="cab-lab">Box heights</span>
+          <span class="cab-lab">Box heights <span class="cab-hint">(final box heights &mdash; clearance already taken off)</span></span>
           <div id="boxRows"></div>
           <button class="cab-btn-sm" id="addBoxRow">+ Add box</button>
           <div class="cab-note" id="stackSum"></div>
@@ -664,6 +676,18 @@
       </div>
 
       <div class="settings-row stack">
+        <div class="settings-label">Bottom panel thickness</div>
+        <div class="settings-sub">Measured. Sets the dado groove width; 1/4" ply is usually thinner than nominal.</div>
+        <div class="set-input-wrap">
+          <input class="cab-in" id="setBottomThick" type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="not set">
+          <select class="precision" id="setBottomUnit">
+            <option value="in">in</option>
+            <option value="mm">mm</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="settings-row stack">
         <div class="settings-label">Drawer slide length</div>
         <div class="settings-sub">Inches. Used as the default box depth.</div>
         <div class="set-input-wrap">
@@ -673,9 +697,17 @@
 
       <div class="settings-row stack">
         <div class="settings-label">Slide clearance per side</div>
-        <div class="settings-sub">Inches. Taken off each side of the opening width.</div>
+        <div class="settings-sub">Inches. Taken off each side of the opening width. Measure it off the slides &mdash; do not assume.</div>
         <div class="set-input-wrap">
           <input class="cab-in" id="setSlideClear" type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="not set">
+        </div>
+      </div>
+
+      <div class="settings-row stack">
+        <div class="settings-label">Box height clearance per side</div>
+        <div class="settings-sub">Inches, taken off the opening top and bottom. Slide makers want 1/8" minimum each side.</div>
+        <div class="set-input-wrap">
+          <input class="cab-in" id="setHeightClear" type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="not set">
         </div>
       </div>
 
@@ -1065,16 +1097,23 @@
 
   // ==================================================================
   //  Cabinet Calculator
+  //  Method: Alm Fab "How to Make Drawers" ch. 2 (side-mount + pocket
+  //  holes). Clearance/height/depth rules cross-checked against the
+  //  Pine and Poplar Doors + Drawers guide.
   // ==================================================================
   const CAB_SET_KEY  = 'cabinetcalc_settings_v1';
   const CAB_HIST_KEY = 'cabinetcalc_history_v1';
 
   const CAB_DEFAULTS = {
     plyThick: '', plyUnit: 'in',
+    bottomThick: '', bottomUnit: 'in',
     slideLen: '',
     slideClear: '',
+    heightClear: '',
     sheetW: '', sheetH: '', sheetUnit: 'in',
-    trim: '1/16'
+    trim: '1/16',
+    dadoDepth: '1/4',
+    dadoSetback: '1/4'
   };
 
   let cabSettings = Object.assign({}, CAB_DEFAULTS,
@@ -1083,6 +1122,7 @@
 
   let cabScreen = 'calc';
   let cabHeightMode = 'single';
+  let cabBottomMethod = 'surface';
   let cabLast = null;
 
   // ---------- Parsing ----------
@@ -1125,6 +1165,18 @@
     return Number(v.toFixed(dp === undefined ? 2 : dp)).toString();
   }
 
+  // ⚠ Alm Fab §2.3: "there isn't much forgiveness in them... I like to err on
+  // the side of a wider gap rather than tighter." So any part that has to FIT
+  // INSIDE something rounds DOWN to the precision step, never to nearest.
+  // Rounding to nearest would have made the drawer bank's part B 16 7/8"
+  // instead of the 16 13/16" that was actually cut.
+  function floorTo(value, denom){
+    return Math.floor(value * denom) / denom;
+  }
+  function formatInchesDown(value){
+    return formatInches(floorTo(value, precision));
+  }
+
   // Part letters: A, B, C ... skipping I.
   const CAB_LETTERS = 'ABCDEFGHJKLMNOPQRSTUVWXYZ';
   function partLetter(i){
@@ -1140,22 +1192,30 @@
   const cabOpenHTot  = document.getElementById('cabOpenHTotal');
   const cabDepth     = document.getElementById('cabDepth');
   const cabTrim      = document.getElementById('cabTrim');
+  const cabDadoDepth = document.getElementById('cabDadoDepth');
+  const cabDadoSet   = document.getElementById('cabDadoSetback');
+  const dadoWrap     = document.getElementById('dadoWrap');
+  const bmNote       = document.getElementById('bmNote');
   const singleWrap   = document.getElementById('singleWrap');
   const stackWrap    = document.getElementById('stackWrap');
   const boxRows      = document.getElementById('boxRows');
   const stackSum     = document.getElementById('stackSum');
   const depthHint    = document.getElementById('depthHint');
+  const heightClearNote = document.getElementById('heightClearNote');
   const cabResults   = document.getElementById('cabResults');
   const cabHistoryList = document.getElementById('cabHistoryList');
 
   const setFields = {
-    plyThick:   document.getElementById('setPlyThick'),
-    plyUnit:    document.getElementById('setPlyUnit'),
-    slideLen:   document.getElementById('setSlideLen'),
-    slideClear: document.getElementById('setSlideClear'),
-    sheetW:     document.getElementById('setSheetW'),
-    sheetH:     document.getElementById('setSheetH'),
-    sheetUnit:  document.getElementById('setSheetUnit')
+    plyThick:    document.getElementById('setPlyThick'),
+    plyUnit:     document.getElementById('setPlyUnit'),
+    bottomThick: document.getElementById('setBottomThick'),
+    bottomUnit:  document.getElementById('setBottomUnit'),
+    slideLen:    document.getElementById('setSlideLen'),
+    slideClear:  document.getElementById('setSlideClear'),
+    heightClear: document.getElementById('setHeightClear'),
+    sheetW:      document.getElementById('setSheetW'),
+    sheetH:      document.getElementById('setSheetH'),
+    sheetUnit:   document.getElementById('setSheetUnit')
   };
 
   // ---------- Settings persistence ----------
@@ -1168,6 +1228,8 @@
       if (setFields[k]) setFields[k].value = cabSettings[k] || CAB_DEFAULTS[k];
     });
     cabTrim.value = cabSettings.trim;
+    cabDadoDepth.value = cabSettings.dadoDepth;
+    cabDadoSet.value = cabSettings.dadoSetback;
   }
 
   Object.keys(setFields).forEach(function(k){
@@ -1179,13 +1241,17 @@
       saveCabSettings();
       refreshSetupWarn();
       updateDepthHint();
+      updateHeightClearNote();
     });
   });
 
-  cabTrim.addEventListener('input', function(){
-    cabSettings.trim = cabTrim.value.trim();
-    saveCabSettings();
-  });
+  [['trim', cabTrim], ['dadoDepth', cabDadoDepth], ['dadoSetback', cabDadoSet]]
+    .forEach(function(pair){
+      pair[1].addEventListener('input', function(){
+        cabSettings[pair[0]] = pair[1].value.trim();
+        saveCabSettings();
+      });
+    });
 
   // ---------- Setup gate ----------
   function missingSettings(){
@@ -1196,6 +1262,9 @@
       miss.push('Drawer slide clearance per side');
     if (!isFinite(parseDim(cabSettings.slideLen)) && !isFinite(parseDim(cabDepth.value)))
       miss.push('Drawer slide length (or type a depth on this screen)');
+    if (cabBottomMethod === 'dado'
+        && !isFinite(settingInches(cabSettings.bottomThick, cabSettings.bottomUnit)))
+      miss.push('Bottom panel thickness — it is the groove width, and must be measured');
     return miss;
   }
 
@@ -1221,6 +1290,19 @@
     depthHint.textContent = isFinite(sl)
       ? '(defaults to slide length ' + formatInches(sl) + ')'
       : '(no slide length saved)';
+  }
+
+  function updateHeightClearNote(){
+    const hc = parseDim(cabSettings.heightClear);
+    heightClearNote.textContent = isFinite(hc)
+      ? 'Box height = opening − ' + formatInches(hc) + ' per side (from Settings).'
+      : 'No box height clearance saved — box height will equal the opening exactly. Slide makers want at least 1/8" per side.';
+  }
+
+  function updateBottomMethodNote(){
+    bmNote.innerHTML = cabBottomMethod === 'dado'
+      ? 'Bottom captured in a groove, per Alm Fab &sect;2.4&ndash;2.5. Needs a measured bottom-panel thickness for the groove width.'
+      : 'Bottom cut to the full box footprint and fixed to the underside. This is the drawer-bank method &mdash; Alm Fab&rsquo;s own bottom is captured in a groove.';
   }
 
   // ---------- Stacked box height rows ----------
@@ -1312,7 +1394,10 @@
     });
   });
 
-  // ---------- The maths (surface-mount only) ----------
+  // ---------- The maths ----------
+  // Surface-mount and dado both follow Alm Fab ch. 2 for the four walls; only
+  // the bottom differs. Parts that must fit inside something are floored to the
+  // precision step, never rounded to nearest (§2.3, err toward a wider gap).
   function cabCompute(){
     const miss = missingSettings();
     if (miss.length) return { error: 'Still missing: ' + miss.join('; ') + '.' };
@@ -1320,6 +1405,7 @@
     const thickness = settingInches(cabSettings.plyThick, cabSettings.plyUnit);
     const clearance = parseDim(cabSettings.slideClear);
     const slideLen  = parseDim(cabSettings.slideLen);
+    const bottomThick = settingInches(cabSettings.bottomThick, cabSettings.bottomUnit);
 
     const openW = parseDim(cabOpenW.value);
     if (!isFinite(openW)) return { error: 'Enter an opening width.' };
@@ -1331,12 +1417,25 @@
     let trim = parseDim(cabSettings.trim);
     if (!isFinite(trim)) trim = 0;
 
+    let heightClear = parseDim(cabSettings.heightClear);
+    const heightClearSet = isFinite(heightClear);
+    if (!heightClearSet) heightClear = 0;
+
+    const dadoDepth = parseDim(cabSettings.dadoDepth);
+    const dadoSetback = parseDim(cabSettings.dadoSetback);
+    if (cabBottomMethod === 'dado'){
+      if (!isFinite(dadoDepth))   return { error: 'Enter a groove depth.' };
+      if (!isFinite(dadoSetback)) return { error: 'Enter a groove setback.' };
+    }
+
     let heights = [];
     let openH = NaN;
     if (cabHeightMode === 'single'){
       openH = parseDim(cabOpenH.value);
       if (!isFinite(openH)) return { error: 'Enter an opening height.' };
-      heights = [openH];
+      const bh = openH - (2 * heightClear);
+      if (bh <= 0) return { error: 'Opening height minus the height clearances is zero or negative.' };
+      heights = [floorTo(bh, precision)];
     } else {
       const raw = boxHeightValues().filter(function(v){ return v !== ''; });
       if (raw.length === 0) return { error: 'Add at least one box height.' };
@@ -1348,15 +1447,30 @@
       openH = parseDim(cabOpenHTot.value);
     }
 
-    // Surface-mount
-    const boxW    = openW - (2 * clearance);      // box outside width
-    const fbLen   = boxW - (2 * thickness);       // front/back length
-    const sideLen = depth;                        // sides run the full depth
-    const botW    = boxW - trim;                  // bottom, estimate only
-    const botD    = depth - trim;
+    // Alm Fab §2.3 — the four walls
+    const boxW    = openW - (2 * clearance);
+    const fbLen   = floorTo(boxW - (2 * thickness), precision);
+    const sideLen = depth;
 
     if (boxW <= 0)  return { error: 'Opening width minus the two clearances is zero or negative.' };
     if (fbLen <= 0) return { error: 'Box width minus two plywood thicknesses is zero or negative.' };
+
+    // The bottom
+    let botW, botD, botSetBy, botName;
+    if (cabBottomMethod === 'dado'){
+      // Alm Fab §2.5
+      botW = floorTo(fbLen + (2 * dadoDepth) - trim, precision);
+      botD = floorTo(sideLen - (2 * thickness) + (2 * dadoDepth) - trim, precision);
+      botName = 'Bottom (captured)';
+      botSetBy = 'front/back + 2 × groove depth; side − 2 × thickness + 2 × groove depth, less '
+        + formatInches(trim) + ' — cut a hair small';
+    } else {
+      botW = floorTo(boxW - trim, precision);
+      botD = floorTo(sideLen - trim, precision);
+      botName = 'Bottom (surface-mount)';
+      botSetBy = 'ESTIMATE — full box footprint less ' + formatInches(trim)
+        + ' trim; confirm on the glued box';
+    }
 
     const parts = [];
     const multi = heights.length > 1;
@@ -1365,52 +1479,84 @@
     heights.forEach(function(h, bi){
       const pre = multi ? ('Box ' + (bi + 1) + ' — ') : '';
       parts.push({
-        letter: partLetter(li++),
-        name: pre + 'Sides',
-        qty: 2,
-        w: sideLen, hgt: h,
+        letter: partLetter(li++), name: pre + 'Sides', qty: 2,
+        w: sideLen, hgt: h, stock: 'box',
         cutAt: formatInches(sideLen) + ' × ' + formatInches(h),
         setBy: 'FIXED — slide length (depth) × box height',
         est: false
       });
       parts.push({
-        letter: partLetter(li++),
-        name: pre + 'Front & back',
-        qty: 2,
-        w: fbLen, hgt: h,
+        letter: partLetter(li++), name: pre + 'Front & back', qty: 2,
+        w: fbLen, hgt: h, stock: 'box',
         cutAt: formatInches(fbLen) + ' × ' + formatInches(h),
-        setBy: 'opening width − clearances − thickness',
+        setBy: 'opening width − clearances − thickness, rounded DOWN',
         est: false
       });
       parts.push({
-        letter: partLetter(li++),
-        name: pre + 'Bottom',
-        qty: 1,
-        w: botW, hgt: botD,
+        letter: partLetter(li++), name: pre + botName, qty: 1,
+        w: botW, hgt: botD, stock: 'bottom',
         cutAt: formatInches(botW) + ' × ' + formatInches(botD),
-        setBy: 'ESTIMATE — box outside size less ' + formatInches(trim) + ' trim; confirm on the glued box',
-        est: true
+        setBy: botSetBy,
+        est: cabBottomMethod !== 'dado'
       });
     });
 
-    let areaIn2 = 0;
-    parts.forEach(function(p){ areaIn2 += p.w * p.hgt * p.qty; });
+    // Area split by stock — bottoms come off thinner sheet than the walls
+    let areaBox = 0, areaBottom = 0;
+    parts.forEach(function(p){
+      const a = p.w * p.hgt * p.qty;
+      if (p.stock === 'bottom') areaBottom += a; else areaBox += a;
+    });
 
     const sheetW = settingInches(cabSettings.sheetW, cabSettings.sheetUnit);
     const sheetH = settingInches(cabSettings.sheetH, cabSettings.sheetUnit);
     let sheetArea = NaN, sheets = NaN;
     if (isFinite(sheetW) && isFinite(sheetH) && sheetW > 0 && sheetH > 0){
       sheetArea = sheetW * sheetH;
-      sheets = Math.ceil(areaIn2 / sheetArea);
+      sheets = Math.ceil(areaBox / sheetArea);
+    }
+
+    // ---- Checks drawn from the guides ----
+    const checks = [];
+    if (isFinite(slideLen)){
+      if (depth < slideLen - 1e-9){
+        checks.push('Depth ' + formatInches(depth) + ' is SHORTER than the '
+          + formatInches(slideLen) + ' slide. Pine and Poplar: the box must be at least as long as the slide.');
+      } else if (depth > slideLen + 3 + 1e-9){
+        checks.push('Depth ' + formatInches(depth) + ' is more than 3" longer than the '
+          + formatInches(slideLen) + ' slide. Past that the weight sits behind the last bearing and the back of the box is out of reach.');
+      }
+    }
+    if (!heightClearSet){
+      checks.push('No box height clearance is set, so box height equals the opening. Slide makers want at least 1/8" per side.');
+    } else if (heightClear < 0.125 - 1e-9){
+      checks.push('Box height clearance of ' + formatInches(heightClear)
+        + ' per side is under the 1/8" per side the guides call a minimum.');
+    }
+    if (cabBottomMethod === 'dado' && isFinite(bottomThick)){
+      checks.push('Groove width is the measured bottom panel, ' + fmtNum(bottomThick, 3)
+        + '". It should insert easily without pressure, but have play side to side.');
+    }
+    if (cabHeightMode === 'stack' && isFinite(openH)){
+      let sum = 0;
+      heights.forEach(function(h){ sum += h; });
+      if (openH - sum < -1e-9){
+        checks.push('Box heights total ' + formatInches(sum) + ', which is MORE than the '
+          + formatInches(openH) + ' opening.');
+      }
     }
 
     return {
       t: Date.now(),
-      method: 'Surface-mount',
+      method: cabBottomMethod === 'dado' ? 'Dado (captured)' : 'Surface-mount',
+      bottomMethod: cabBottomMethod,
       inputs: {
         openW: openW, openH: openH, heights: heights,
         depth: depth, trim: trim,
         thickness: thickness, clearance: clearance, slideLen: slideLen,
+        heightClear: heightClear, heightClearSet: heightClearSet,
+        bottomThick: bottomThick,
+        dadoDepth: dadoDepth, dadoSetback: dadoSetback,
         heightMode: cabHeightMode,
         depthOverridden: isFinite(depthOverride),
         rawOpenW: cabOpenW.value.trim(),
@@ -1420,7 +1566,8 @@
         rawHeights: boxHeightValues()
       },
       parts: parts,
-      areaIn2: areaIn2,
+      checks: checks,
+      areaBox: areaBox, areaBottom: areaBottom,
       sheetW: sheetW, sheetH: sheetH, sheetArea: sheetArea, sheets: sheets,
       plyUnitLabel: cabSettings.plyUnit,
       plyRaw: cabSettings.plyThick
@@ -1444,7 +1591,7 @@
 
     const h = document.createElement('div');
     h.className = 'cab-h';
-    h.textContent = 'Cut list — surface-mount';
+    h.textContent = 'Cut list — ' + cabLast.method.toLowerCase() + ' bottom';
     cabResults.appendChild(h);
 
     const wrap = document.createElement('div');
@@ -1489,26 +1636,57 @@
     wrap.appendChild(table);
     cabResults.appendChild(wrap);
 
-    const est = document.createElement('div');
-    est.className = 'cab-warn';
-    est.style.margin = '12px 0 0 0';
-    est.textContent = 'The bottom is an ESTIMATE. Measure the glued-up box and confirm before cutting it.';
-    cabResults.appendChild(est);
+    if (cabLast.bottomMethod === 'dado'){
+      const g = document.createElement('div');
+      g.className = 'cab-tot';
+      g.style.marginTop = '10px';
+      g.innerHTML = '<span class="k">Groove:</span> <b>'
+        + fmtNum(cabLast.inputs.bottomThick, 3) + '" wide × '
+        + formatInches(cabLast.inputs.dadoDepth) + ' deep</b><br>'
+        + '<span class="k">Set back</span> <b>' + formatInches(cabLast.inputs.dadoSetback)
+        + '</b> <span class="k">from the bottom edge, in all four walls.</span>';
+      cabResults.appendChild(g);
+    }
+
+    if (cabLast.checks && cabLast.checks.length){
+      const cw = document.createElement('div');
+      cw.className = 'cab-warn';
+      cw.style.margin = '12px 0 0 0';
+      const ch = document.createElement('div');
+      ch.textContent = 'Check before cutting:';
+      const ul = document.createElement('ul');
+      cabLast.checks.forEach(function(c){
+        const li = document.createElement('li');
+        li.textContent = c;
+        ul.appendChild(li);
+      });
+      cw.appendChild(ch);
+      cw.appendChild(ul);
+      cabResults.appendChild(cw);
+    }
+
+    if (cabLast.bottomMethod !== 'dado'){
+      const est = document.createElement('div');
+      est.className = 'cab-warn';
+      est.style.margin = '12px 0 0 0';
+      est.textContent = 'The bottom is an ESTIMATE. Measure the glued-up box and confirm before cutting it.';
+      cabResults.appendChild(est);
+    }
 
     const tot = document.createElement('div');
     tot.className = 'cab-tot';
-    const sqft = cabLast.areaIn2 / 144;
-    let html = '<span class="k">Plywood area:</span> <b>' + fmtNum(sqft) + ' sq ft</b> '
-             + '<span class="k">(' + fmtNum(cabLast.areaIn2, 0) + ' sq in)</span>';
+    let html = '<span class="k">Box stock (sides, front/back):</span> <b>'
+             + fmtNum(cabLast.areaBox / 144) + ' sq ft</b>';
     if (isFinite(cabLast.sheetArea)){
-      html += '<br><span class="k">Sheet:</span> <b>' + formatInches(cabLast.sheetW) + ' × '
-            + formatInches(cabLast.sheetH) + '</b> <span class="k">('
-            + fmtNum(cabLast.sheetArea / 144) + ' sq ft)</span>';
-      html += '<br><span class="k">Sheets needed:</span> <b>' + cabLast.sheets + '</b>'
-            + '<br><span class="k">Bare area only — no allowance for nesting, grain direction or kerf.</span>';
+      html += '<br><span class="k">Sheets of box stock:</span> <b>' + cabLast.sheets + '</b> '
+            + '<span class="k">at ' + formatInches(cabLast.sheetW) + ' × '
+            + formatInches(cabLast.sheetH) + '</span>';
     } else {
       html += '<br><span class="k">Sheet count: set a sheet size in Settings.</span>';
     }
+    html += '<br><span class="k">Bottom stock (separate, thinner sheet):</span> <b>'
+          + fmtNum(cabLast.areaBottom / 144) + ' sq ft</b>';
+    html += '<br><span class="k">Bare area only — no allowance for nesting, grain direction or kerf.</span>';
     tot.innerHTML = html;
     cabResults.appendChild(tot);
 
@@ -1573,7 +1751,14 @@
     L.push('**Plywood thickness (measured):** ' + r.plyRaw + ' ' + r.plyUnitLabel
       + ' = ' + fmtNum(r.inputs.thickness, 3) + '"');
     L.push('**Slide clearance per side:** ' + formatInches(r.inputs.clearance));
+    L.push('**Box height clearance per side:** ' + (r.inputs.heightClearSet
+      ? formatInches(r.inputs.heightClear) : 'not set — box height equals the opening'));
     L.push('**Bottom trim allowance:** ' + formatInches(r.inputs.trim));
+    if (r.bottomMethod === 'dado'){
+      L.push('**Groove:** ' + fmtNum(r.inputs.bottomThick, 3) + '" wide (measured bottom panel) × '
+        + formatInches(r.inputs.dadoDepth) + ' deep, set back '
+        + formatInches(r.inputs.dadoSetback) + ' from the bottom edge, in all four walls.');
+    }
     L.push('');
     L.push('| Part | Qty | Cut at | Set by |');
     L.push('|---|---|---|---|');
@@ -1581,16 +1766,25 @@
       L.push('| ' + p.letter + ' — ' + p.name + ' | ' + p.qty + ' | ' + p.cutAt + ' | ' + p.setBy + ' |');
     });
     L.push('');
-    L.push('**Plywood area:** ' + fmtNum(r.areaIn2 / 144) + ' sq ft ('
-      + fmtNum(r.areaIn2, 0) + ' sq in)');
+    L.push('**Box stock (sides, front/back):** ' + fmtNum(r.areaBox / 144) + ' sq ft');
     if (isFinite(r.sheetArea)){
-      L.push('**Sheets:** ' + r.sheets + ' at ' + formatInches(r.sheetW) + ' × '
+      L.push('**Sheets of box stock:** ' + r.sheets + ' at ' + formatInches(r.sheetW) + ' × '
         + formatInches(r.sheetH) + ' — bare area only, no nesting, grain or kerf allowance');
     } else {
-      L.push('**Sheets:** no sheet size saved');
+      L.push('**Sheets of box stock:** no sheet size saved');
+    }
+    L.push('**Bottom stock (separate, thinner sheet):** ' + fmtNum(r.areaBottom / 144) + ' sq ft');
+    if (r.checks && r.checks.length){
+      L.push('');
+      L.push('**Check before cutting:**');
+      r.checks.forEach(function(c){ L.push('- ' + c); });
     }
     L.push('');
-    L.push('> The bottom is an ESTIMATE. Measure the glued-up box and confirm before cutting it.');
+    if (r.bottomMethod === 'dado'){
+      L.push('> Front/back and bottom are rounded DOWN, per Alm Fab §2.3 — err toward a wider gap.');
+    } else {
+      L.push('> The bottom is an ESTIMATE. Measure the glued-up box and confirm before cutting it.');
+    }
     return L.join('\n');
   }
 
@@ -1748,8 +1942,28 @@
     cabResults.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   });
 
+  // ---------- Bottom method ----------
+  document.querySelectorAll('[data-bm]').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      if (btn.disabled) return;
+      cabBottomMethod = btn.dataset.bm;
+      document.querySelectorAll('[data-bm]').forEach(function(b){
+        b.classList.toggle('active', b === btn);
+      });
+      dadoWrap.style.display = cabBottomMethod === 'dado' ? '' : 'none';
+      updateBottomMethodNote();
+      refreshSetupWarn();
+      if (cabLast){
+        cabLast = cabCompute();
+        renderCabResults();
+      }
+    });
+  });
+
   // ---------- Init ----------
   loadCabSettingsIntoForm();
+  updateBottomMethodNote();
+  updateHeightClearNote();
   refreshSetupWarn();
   updateDepthHint();
   renderCabHistory();
