@@ -624,6 +624,15 @@
         </label>
       </div>
 
+      <div class="cab-section">
+        <div class="cab-h">Inset front setback <span class="cab-hint">(optional)</span></div>
+        <label class="cab-field">
+          <span class="cab-lab">Drawer front thickness</span>
+          <input class="cab-in" id="cabFrontThick" type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="e.g. 3/4">
+        </label>
+        <div class="cab-note" id="frontSetbackNote"></div>
+      </div>
+
       <button class="cab-go" id="cabCalcBtn">Calculate cut list</button>
 
       <div class="cab-section" id="cabResults" style="display:none"></div>
@@ -1202,6 +1211,8 @@
   const stackSum     = document.getElementById('stackSum');
   const depthHint    = document.getElementById('depthHint');
   const heightClearNote = document.getElementById('heightClearNote');
+  const cabFrontThick = document.getElementById('cabFrontThick');
+  const frontSetbackNote = document.getElementById('frontSetbackNote');
   const cabResults   = document.getElementById('cabResults');
   const cabHistoryList = document.getElementById('cabHistoryList');
 
@@ -1297,6 +1308,27 @@
     heightClearNote.textContent = isFinite(hc)
       ? 'Box height = opening − ' + formatInches(hc) + ' per side (from Settings).'
       : 'No box height clearance saved — box height will equal the opening exactly. Slide makers want at least 1/8" per side.';
+  }
+
+  // Inset front setback = drawer front thickness + 1/8". Flat 1/8" is the
+  // overlay figure; inset adds the front's own thickness because the slide
+  // has to sit that much further back for the front to land flush in the
+  // opening instead of proud of it. Orthogonal to the cut list — a front
+  // thickness here changes nothing about the box parts above.
+  function updateFrontSetbackNote(){
+    const raw = cabFrontThick.value.trim();
+    if (!raw){
+      frontSetbackNote.textContent = "Doesn't feed the cut list — it only sets how far back the slide sits from the frame face for an inset front. Leave blank for overlay fronts (setback is a flat 1/8\" either way).";
+      return;
+    }
+    const ft = parseDim(raw);
+    if (!isFinite(ft)){
+      frontSetbackNote.textContent = "Can't read that thickness.";
+      return;
+    }
+    const setback = ft + 0.125;
+    frontSetbackNote.innerHTML = 'Slide setback from the frame face: <b>' + formatInches(setback)
+      + '</b> (front ' + formatInches(ft) + ' + 1/8"). Mount the slide that far back — spacer blocks under the box, per Pine and Poplar&rsquo;s Method 2, are the easiest way to hold it there consistently on both sides.';
   }
 
   function updateBottomMethodNote(){
@@ -1960,12 +1992,15 @@
     });
   });
 
+  cabFrontThick.addEventListener('input', updateFrontSetbackNote);
+
   // ---------- Init ----------
   loadCabSettingsIntoForm();
   updateBottomMethodNote();
   updateHeightClearNote();
   refreshSetupWarn();
   updateDepthHint();
+  updateFrontSetbackNote();
   renderCabHistory();
 
   render();

@@ -30,12 +30,20 @@ depth typed on the cabinet screen overrides it.
 Until thickness and clearance are filled in, the screen shows a red banner and
 refuses to produce a cut list.
 
-Only the **surface-mount** bottom method is implemented. **Dado (captured)** is
-visible but disabled — it needs a router groove width and a setback, and
-neither has been chosen.
+Both **Surface-mount** and **Dado (captured)** bottom methods are implemented,
+per Alm Fab §2.4–2.5. Dado needs a fourth setting — **Bottom panel thickness**
+— since the groove width is the *bottom's* measured thickness, not the wall
+stock's; the two are often different sheets. Groove depth and setback default
+to 1/4" and are editable per calculation, not saved as settings.
 
-The **bottom** part is an estimate, flagged as such in the table and in the
-copied text. Measure the glued-up box before cutting it.
+The **bottom** part on Surface-mount is an estimate, flagged as such in the
+table and in the copied text — measure the glued-up box before cutting it.
+The Dado bottom is a formula, not an estimate.
+
+**Inset front setback** (optional, on the Cabinet screen) computes how far
+back to mount the slide for an inset front: front thickness + 1/8". It
+doesn't feed the cut list — box parts are the same whether the front is
+inset or overlay. Leave it blank for overlay fronts.
 
 ## Rounding
 
