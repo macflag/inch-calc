@@ -923,6 +923,7 @@
       else curDecimal = null;
     } else if (curWhole.length > 0){
       curWhole = curWhole.slice(0, -1);
+      if (curWhole === '-') curWhole = ''; // a lone minus sign is not a number
     } else if (tokens.length > 0) {
       // nothing to delete in entry: pull last token back out for editing
       const last = tokens.pop();
