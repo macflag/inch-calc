@@ -323,7 +323,8 @@
       </div>
       <div class="stack8">
         <button class="fi tick" id="cabFloor" role="switch" aria-checked="false"><span class="fl">Floor mounted<small id="floorHint"></small></span><span class="box" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></button>
-        <div class="fi"><span class="fl">Drawers</span><span class="step"><button data-drawers="-1" aria-label="One less drawer">−</button><b id="drawerCount">3</b><button data-drawers="1" aria-label="One more drawer">+</button></span></div>
+        <div class="seg"><button class="seg-btn" data-kind="drawers">Drawers</button><button class="seg-btn" data-kind="door">Door</button><button class="seg-btn" data-kind="open">Open</button></div>
+        <div class="fi" id="countRow"><span class="fl" id="countName"></span><span class="step"><button data-count="-1" aria-label="One less">−</button><b id="fillCount"></b><button data-count="1" aria-label="One more">+</button></span></div>
         <div class="seg" id="heightPills"><button class="seg-btn active" data-own="0">Equal fronts</button><button class="seg-btn" data-own="1">Set heights</button></div>
         <div class="stack8" id="frontRows" style="margin:0"></div>
       </div>
@@ -925,7 +926,7 @@
   let cabSettings = Object.assign({}, CAB_DEFAULTS, JSON.parse(localStorage.getItem(CAB_SET_KEY) || '{}'));
   let cabHistory = JSON.parse(localStorage.getItem(CAB_HIST_KEY) || '[]');
   let cabScreen = 'calc';
-  let cabFloor = false, cabDrawers = 3, cabOwn = false, cabFronts = [];
+  let cabFloor = false, cabKind = 'drawers', cabDrawers = 3, cabDoors = 1, cabOwn = false, cabFronts = [];
   let cabSlide = '';
   let cabLast = null;
 
@@ -1010,6 +1011,7 @@
     if (inD < STRETCHER_W) return { error: 'Too shallow for a cabinet.' };
     if (q.floor && toeD <= 0) return { error: 'Too shallow for a toe kick.' };
 
+    const drawers = q.kind === 'door' || q.kind === 'open' ? 0 : q.drawers, doors = q.kind === 'door' ? q.doors : 0;
     const groups = [], checks = [];
     let li = 0;
     const group = function(title, note){ groups.push({ title: title, note: note || '', parts: [] }); };
@@ -1035,26 +1037,38 @@
     add('Rails', 2, near(boxW), FRAME_W, 'hard', 'box width');
     add('Stiles', 2, near(openH), FRAME_W, 'hard', 'between the rails');
 
-    let slide = 0;
-    if (q.drawers > 0){
+    let slide = 0, hinges = 0;
+    if (doors){
+      const doorW = down((openW - (doors + 1) * REVEAL) / doors), doorH = down(openH - 2 * REVEAL);
+      if (doorW < 4 || doorH < 4) return { error: 'Too small for a door.' };
+      group(doors + (doors === 1 ? ' door' : ' doors') + ', opening ' + formatInches(openW) + ' × ' + formatInches(openH),
+        'Cut ' + (doors === 1 ? 'this' : 'these') + ' last. Measure the opening in the built frame first.');
+      add(doors === 1 ? 'Inset door' : 'Inset doors', doors, doorH, doorW, 'ply', 'width × height, ' + formatInches(REVEAL) + ' gap all round');
+      const p = groups[groups.length - 1].parts[0];
+      p.cutAt = formatInches(doorW) + ' × ' + formatInches(doorH); // the way a door is written; the grain still runs up
+      hinges = doors * (doorH <= 40 ? 2 : doorH <= 60 ? 3 : doorH <= 80 ? 4 : 5);
+      if (doorW > 24) checks.push(doors === 1 ? 'A door ' + formatInches(doorW) + ' wide is a lot for its hinges. Two doors would hang better.'
+        : 'Doors ' + formatInches(doorW) + ' wide are a lot for their hinges.');
+    }
+    if (drawers > 0){
       const longest = Math.floor((inD + FRAME_T - t - 1 / 4) / 2 + 1e-6) * 2;
       const typed = parseDim(q.slide);
       slide = isFinite(typed) ? typed : Math.min(longest, 28);
       if (slide < 8) return { error: 'Too shallow for drawer slides.' };
       if (slide > longest) checks.push('A ' + formatInches(slide) + ' slide is too long. ' + formatInches(longest) + ' is the longest that fits.');
 
-      const total = openH - (q.drawers + 1) * REVEAL, fronts = [];
-      if (!q.own || q.drawers === 1){
-        for (let i = 0; i < q.drawers; i++) fronts.push(down(total / q.drawers));
+      const total = openH - (drawers + 1) * REVEAL, fronts = [];
+      if (!q.own || drawers === 1){
+        for (let i = 0; i < drawers; i++) fronts.push(down(total / drawers));
       } else {
         let left = total;
-        for (let i = 0; i < q.drawers - 1; i++){
+        for (let i = 0; i < drawers - 1; i++){
           const f = parseDim(q.fronts[i]);
           if (!(f > 0)) return { error: 'Enter the height of front ' + (i + 1) + '.' };
           fronts.push(f);
           left -= f;
         }
-        if (left <= 0) return { error: 'Those fronts leave no room for front ' + q.drawers + '.' };
+        if (left <= 0) return { error: 'Those fronts leave no room for front ' + drawers + '.' };
         fronts.push(down(left));
       }
       for (let i = 0; i < fronts.length; i++){
@@ -1065,9 +1079,9 @@
       if (between < 2) return { error: 'Too narrow for drawers.' };
       const front = down(openW - 2 * REVEAL);
 
-      group(q.drawers + (q.drawers === 1 ? ' drawer' : ' drawers') + ', opening ' + formatInches(openW) + ' × ' + formatInches(openH),
+      group(drawers + (drawers === 1 ? ' drawer' : ' drawers') + ', opening ' + formatInches(openW) + ' × ' + formatInches(openH),
         'Cut these last. Measure the opening in the built frame and the thickness of each sheet first.');
-      add('Slide spacers, ' + fmtNum(FRAME_W - t, 3) + '" thick', 2 * q.drawers, slide, SPACER_W, 'hard', 'frame width − plywood, so the slides clear the frame');
+      add('Slide spacers, ' + fmtNum(FRAME_W - t, 3) + '" thick', 2 * drawers, slide, SPACER_W, 'hard', 'frame width − plywood, so the slides clear the frame');
       // Drawers with the same front share a set of lines
       const sizes = fronts.filter(function(f, i){ return fronts.indexOf(f) === i; });
       sizes.forEach(function(f){
@@ -1081,7 +1095,7 @@
         add(name('Box fronts'), n, between, h, 'ply', 'opening − slides − 2 × plywood');
         add(name('Box backs'), n, between, down(h - GROOVE_UP - bot), 'ply', 'sits on the bottom panel');
       });
-      add('Box bottoms', q.drawers, down(between + 2 * groove - 1 / 16), down(slide - t + groove), 'bottom',
+      add('Box bottoms', drawers, down(between + 2 * groove - 1 / 16), down(slide - t + groove), 'bottom',
         'in a groove ' + formatInches(groove) + ' deep, ' + formatInches(GROOVE_UP) + ' up; slides in from the back', true);
     }
 
@@ -1095,7 +1109,7 @@
     let feet = 0;
     all.forEach(function(p){ if (p.stock === 'hard') feet += p.qty * (p.len + 1) * (p.wid + 1 / 4) / 144; });
 
-    return { q: q, groups: groups, checks: checks, wood: wood, hardwood: Math.ceil(feet * 2 - 1e-6) / 2, slide: slide, ply: t,
+    return { q: q, groups: groups, checks: checks, wood: wood, hardwood: Math.ceil(feet * 2 - 1e-6) / 2, slide: slide, hinges: hinges, ply: t,
       boxW: boxW, boxH: boxH, boxD: boxD, openW: openW, openH: openH, sheetW: sheetW, sheetL: sheetL };
   }
 
@@ -1169,6 +1183,16 @@
     }) };
   }
 
+  function fillText(q){
+    if (q.kind === 'door') return q.doors + (q.doors === 1 ? ' door' : ' doors');
+    if (q.kind === 'open' || !q.drawers) return 'open';
+    return q.drawers + (q.drawers === 1 ? ' drawer' : ' drawers');
+  }
+  // What the drawers or doors hang on: [name, amount], or nothing
+  function hardware(r){
+    if (r.slide) return ['Drawer slides, ' + formatInches(r.slide), r.q.drawers + (r.q.drawers === 1 ? ' pair' : ' pairs')];
+    return r.hinges ? ['Full-inset hinges with face-frame plates', String(r.hinges)] : null;
+  }
   function sheetCount(x){ return x.sheets.length + (x.sheets.length === 1 ? ' sheet' : ' sheets'); }
   function spaceText(q){ return formatInches(parseDim(q.w)) + ' W × ' + formatInches(parseDim(q.h)) + ' H × ' + formatInches(parseDim(q.d)) + ' D'; }
 
@@ -1178,7 +1202,7 @@
   const cabGap = byId('cabGap'), cabSlideIn = byId('cabSlide');
 
   function cabInputs(){
-    return { w: cabW.value.trim(), h: cabH.value.trim(), d: cabD.value.trim(), floor: cabFloor, drawers: cabDrawers, own: cabOwn,
+    return { w: cabW.value.trim(), h: cabH.value.trim(), d: cabD.value.trim(), floor: cabFloor, kind: cabKind, drawers: cabDrawers, doors: cabDoors, own: cabOwn,
       fronts: cabFronts.slice(0, Math.max(0, cabDrawers - 1)).map(function(v){ return (v || '').trim(); }), slide: cabSlide };
   }
   function saveCabSettings(){ localStorage.setItem(CAB_SET_KEY, JSON.stringify(cabSettings)); }
@@ -1202,10 +1226,14 @@
     const toe = parseDim(cabSettings.toeKick);
     byId('floorHint').textContent = isFinite(toe) ? 'Takes a ' + formatInches(toe) + ' toe kick out of the height' : 'No toe kick height in Settings';
     byId('cabFloor').setAttribute('aria-checked', cabFloor);
-    byId('drawerCount').textContent = cabDrawers;
-    byId('heightPills').style.display = cabDrawers > 1 ? '' : 'none';
-    byId('frontRows').style.display = cabOwn && cabDrawers > 1 ? '' : 'none';
-    byId('slideRow').style.display = cabDrawers ? '' : 'none';
+    const inDrawers = cabKind === 'drawers';
+    document.querySelectorAll('[data-kind]').forEach(function(b){ b.classList.toggle('active', b.dataset.kind === cabKind); });
+    byId('countRow').style.display = cabKind === 'open' ? 'none' : '';
+    byId('countName').textContent = inDrawers ? 'How many drawers' : 'How many doors';
+    byId('fillCount').textContent = inDrawers ? cabDrawers : cabDoors;
+    byId('heightPills').style.display = inDrawers && cabDrawers > 1 ? '' : 'none';
+    byId('frontRows').style.display = inDrawers && cabOwn && cabDrawers > 1 ? '' : 'none';
+    byId('slideRow').style.display = inDrawers ? '' : 'none';
     cabSlideIn.placeholder = cabLast.slide && !cabSlide ? formatInches(cabLast.slide).replace('"', '') : 'longest';
     byId('cabStock').textContent = 'Plywood ' + cabSettings.ply + (cabSettings.plyUnit === 'mm' ? ' mm' : '"') + ' · change it in Settings if your sheet measures different.';
     cabResults.innerHTML = '';
@@ -1262,14 +1290,15 @@
       x.sheets.forEach(function(parts){ w.insertAdjacentHTML('beforeend', drawSheet(parts, r.sheetL, r.sheetW)); });
     });
     line('4/4 hardwood', fmtNum(r.hardwood, 1) + ' bd ft');
-    if (r.slide) line('Drawer slides, ' + formatInches(r.slide), r.q.drawers + (r.q.drawers === 1 ? ' pair' : ' pairs'));
+    const hung = hardware(r);
+    if (hung) line(hung[0], hung[1]);
     make('div', 'cab-note', 'Sheets are ' + formatInches(r.sheetW) + ' × ' + formatInches(r.sheetL) + ', with ' + formatInches(SHEET_EDGE) + ' trimmed off each edge and '
       + formatInches(SAW_CUT) + ' for every saw cut. Hardwood allows for rough cutting, not for knots or mistakes.', w).style.margin = '10px 0 0';
 
     const btns = make('div', 'row-btns', undefined, w);
     const save = make('button', 'cab-save', 'Save to history', btns), copy = make('button', 'cab-copy', 'Copy for vault', btns);
     save.addEventListener('click', function(){
-      cabHistory.unshift({ v: 2, t: Date.now(), q: r.q, groups: r.groups, checks: r.checks, hardwood: r.hardwood, slide: r.slide, ply: r.ply,
+      cabHistory.unshift({ v: 2, t: Date.now(), q: r.q, groups: r.groups, checks: r.checks, hardwood: r.hardwood, slide: r.slide, hinges: r.hinges, ply: r.ply,
         wood: r.wood.map(function(x){ return { name: x.name, count: sheetCount(x) }; }) });
       cabHistory = cabHistory.slice(0, 100);
       localStorage.setItem(CAB_HIST_KEY, JSON.stringify(cabHistory));
@@ -1312,7 +1341,8 @@
     L.push('', '### Wood to buy', '');
     r.wood.forEach(function(x){ L.push('- ' + x.name + ': ' + (x.count || sheetCount(x))); });
     L.push('- 4/4 hardwood: ' + fmtNum(r.hardwood, 1) + ' bd ft');
-    if (r.slide) L.push('- Drawer slides, ' + formatInches(r.slide) + ': ' + r.q.drawers + (r.q.drawers === 1 ? ' pair' : ' pairs'));
+    const hung = hardware(r);
+    if (hung) L.push('- ' + hung[0] + ': ' + hung[1]);
     if (r.checks.length) L.push('', '**Check before cutting:**', '- ' + r.checks.join('\n- '));
     return L.join('\n');
   }
@@ -1351,7 +1381,7 @@
     cabHistory.forEach(function(item, idx){
       const row = make('div', 'cabhist-item', undefined, cabHistoryList), now = item.v === 2;
       make('div', 'cabhist-meta', new Date(item.t).toLocaleDateString() + ' · ' + (now
-        ? item.q.drawers + (item.q.drawers === 1 ? ' drawer' : ' drawers') + (item.q.floor ? ' · floor mounted' : '') : 'drawer box, from the old calculator'), row);
+        ? fillText(item.q) + (item.q.floor ? ' · floor mounted' : '') : 'drawer box, from the old calculator'), row);
       make('div', 'cabhist-title', now ? spaceText(item.q) : 'Opening ' + formatInches(item.inputs.openW) + ' wide', row);
       const btns = make('div', 'cabhist-btns', undefined, row);
       if (now) make('button', 'cab-save', 'Load', btns).addEventListener('click', function(){ cabLoadRecord(item.q); closeSheets(); });
@@ -1369,7 +1399,7 @@
 
   function cabLoadRecord(q){
     cabW.value = q.w; cabH.value = q.h; cabD.value = q.d;
-    cabFloor = q.floor; cabDrawers = q.drawers; cabOwn = q.own; cabFronts = q.fronts.slice();
+    cabFloor = q.floor; cabKind = q.kind || (q.drawers ? 'drawers' : 'open'); cabDrawers = q.drawers || 3; cabDoors = q.doors || 1; cabOwn = q.own; cabFronts = q.fronts.slice();
     cabSlide = cabSlideIn.value = q.slide || '';
     renderFrontRows();
     showScreen('cabinet');
@@ -1387,9 +1417,18 @@
     closePad();
     cabUpdate();
   });
-  document.querySelectorAll('[data-drawers]').forEach(function(b){
+  document.querySelectorAll('[data-kind]').forEach(function(b){
     b.addEventListener('click', function(){
-      cabDrawers = Math.max(0, Math.min(8, cabDrawers + Number(b.dataset.drawers)));
+      cabKind = b.dataset.kind;
+      closePad();
+      cabUpdate();
+    });
+  });
+  document.querySelectorAll('[data-count]').forEach(function(b){
+    b.addEventListener('click', function(){
+      const by = Number(b.dataset.count);
+      if (cabKind === 'door') cabDoors = Math.max(1, Math.min(2, cabDoors + by));
+      else cabDrawers = Math.max(1, Math.min(8, cabDrawers + by));
       closePad();
       renderFrontRows();
       cabUpdate();

@@ -7,7 +7,7 @@ Two woodworking calculators on one page, switched with the tabs in the header.
   The fraction keys read like a tape measure: each row is a quarter inch. The tape under
   the answer marks where it falls.
 - **Cabinet** — type the overall space (width, height, depth) and it works down from there:
-  the box, an optional toe kick, the face frame, the drawers with inset fronts, and the
+  the box, an optional toe kick, the face frame, inset drawers or doors, and the
   wood to buy, with a drawing of how the parts fit on each sheet.
 
 **Live:** https://macflag.github.io/inch-calc/
@@ -18,9 +18,9 @@ Share → Add to Home Screen.
 ## Cabinet: before you cut
 
 The plywood, back and drawer bottom thicknesses are in Settings. Caliper each sheet and
-change them if yours differ. Cut the drawers last, from the opening you measure in the
+change them if yours differ. Cut the drawers or doors last, from the opening you measure in the
 built frame.
 
 The method follows the Lincoln Street Woodworks miter saw station: a plywood box with the
-back nailed on, a 1 1/2" hardwood face frame, 1/8" gaps around inset fronts, and drawer
+back nailed on, a 1 1/2" hardwood face frame, 1/8" gaps around inset fronts and doors, and drawer
 bottoms that slide into a groove.
