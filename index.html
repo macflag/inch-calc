@@ -29,6 +29,10 @@
     --display-fg: #ffffff;
     --display-dim: #6f9bc4;
     --line: #1c3552;
+    --soft: #9dbbd8;
+    --key: #1d3d5f;
+    --key-dim: #14304d;
+    --est: #ffc859;
   }
   *{box-sizing:border-box; -webkit-tap-highlight-color: transparent; user-select:none;}
   html,body{height:100%; margin:0; overscroll-behavior:none;}
@@ -42,473 +46,200 @@
     height:100dvh;
   }
 
+  button{ font-family:inherit; touch-action:manipulation; }
+  button:focus-visible{ outline:2px solid var(--sky-blue); outline-offset:2px; }
+
   /* ---------- Header ---------- */
   .topbar{
-    display:flex;
-    align-items:center;
-    justify-content:space-between;
-    padding: max(10px, env(safe-area-inset-top)) 14px 8px 14px;
+    display:flex; align-items:center; justify-content:space-between;
+    padding: max(10px, env(safe-area-inset-top)) 14px 10px 14px;
     flex-shrink:0;
   }
   .iconbtn{
-    background:none;
-    border: 1px solid var(--line);
-    color: var(--cream);
-    width:44px; height:44px;
-    border-radius:8px;
-    font-size:17px;
+    background: var(--key-dim); border:none; color: var(--cream);
+    width:46px; height:46px; border-radius:23px; padding:0;
     display:flex; align-items:center; justify-content:center;
-    padding:0;
   }
-  .iconbtn:active{ background: var(--line); }
-  .title{
-    font-size:13px;
-    letter-spacing:0.04em;
-    color: var(--display-dim);
-  }
-  .logo{
-    width:44px;
-    height:44px;
-    flex-shrink:0;
-  }
-
-  /* ---------- Display ---------- */
-  .display{
-    background: var(--display-bg);
-    margin: 0 12px 10px 12px;
-    border-radius: 12px;
-    padding: 12px 16px 14px 16px;
-    flex-shrink:0;
-    border: 1px solid #06101c;
-    display:flex; align-items:center; gap:10px;
-  }
-  .display-text{ flex:1; min-width:0; }
-  .unit-btn{
-    flex-shrink:0; min-width:64px; min-height:56px; padding:0 10px;
-    border:none; border-radius:10px;
-    background: var(--dodger-blue); color: var(--cream);
-    font-size:18px; font-weight:700; white-space:nowrap;
-  }
-  .unit-btn:active{ background: var(--dodger-blue-press); }
-  .unit-btn:disabled{ opacity:.3; }
-  .expr{
-    font-family: 'SF Mono', 'Menlo', monospace;
-    font-size: 14px;
-    color: var(--display-dim);
-    min-height: 18px;
-    white-space: nowrap;
-    overflow-x: auto;
-    letter-spacing: 0.02em;
-  }
-  .expr::-webkit-scrollbar{ display:none; }
-  .main-val{
-    font-family: 'SF Mono', 'Menlo', monospace;
-    font-size: 40px;
-    font-weight:600;
-    color: var(--display-fg);
-    line-height:1.15;
-    margin-top:2px;
-    white-space:nowrap;
-    overflow-x:auto;
-  }
-  .main-val.long{ font-size:30px; line-height:1.53; }
-  .main-val::-webkit-scrollbar{ display:none; }
-  .sub-val{
-    font-family: 'SF Mono', 'Menlo', monospace;
-    font-size: 13px;
-    color: var(--display-dim);
-    margin-top: 2px;
-    white-space:nowrap;
-    overflow-x:auto;
-  }
-  .sub-val::-webkit-scrollbar{ display:none; }
-
-  /* ---------- Keypad area ---------- */
-  .keypad-area{
-    flex:1;
-    display:flex;
-    gap:8px;
-    padding: 0 12px max(10px, env(safe-area-inset-bottom)) 12px;
-    min-height:0;
-  }
-  .numpad{
-    flex: 1;
-    display:grid;
-    grid-template-columns: repeat(3, 1fr);
-    grid-template-rows: repeat(6, 1fr);
-    gap:8px;
-  }
-  .fracpad{
-    width: 22%;
-    min-width: 64px;
-    display:grid;
-    grid-template-rows: repeat(16, 1fr);
-    gap:6px;
-  }
-  button.key{
-    border:none;
-    border-radius:10px;
-    font-size:22px;
-    font-weight:600;
-    color: var(--cream);
-    display:flex; align-items:center; justify-content:center;
-    padding:0;
-  }
-  button.key:active{ transform: scale(0.96); }
-
-  .k-num{ background: var(--dodger-blue); }
-  .k-num:active{ background: var(--dodger-blue-press); }
-
-  .k-op{ background: var(--dodger-red); font-size:24px; }
-  .k-op:active{ background: var(--dodger-red-press); }
-
-  .k-eq{ background: var(--dodger-red); font-size:20px; }
-  .k-eq:active{ background: var(--dodger-red-press); }
-
-  .k-ac{ background: var(--navy-dark); font-size:15px; letter-spacing:0.02em; }
-  .k-ac:active{ background: var(--navy-dark-press); }
-
-  /* Fraction families: quarters (/4), eighths (/8), sixteenths (/16) each get their own color, same size/weight */
-  .k-frac{ font-size:14px; font-weight:600; color:#fff; }
-  .k-frac.f4{ background: var(--dodger-red); }
-  .k-frac.f4:active{ background: var(--dodger-red-press); }
-  .k-frac.f8{ background: var(--sky-blue); }
-  .k-frac.f8:active{ background: var(--sky-blue-press); }
-  .k-frac.f16{ background: var(--dodger-grey); color:#0a1929; }
-  .k-frac.f16:active{ background: var(--dodger-grey-press); }
-
-  .k-clear{ background: var(--navy-dark); font-size:15px; }
-  .k-clear:active{ background: var(--navy-dark-press); }
-
-  .k-back svg{ width:22px; height:22px; }
-  .split{ display:grid; grid-template-columns: 1fr 1fr; gap:8px; min-height:0; }
-
-  /* ---------- History panel ---------- */
-  .overlay{
-    position:fixed; inset:0;
-    background: rgba(0,0,0,0.55);
-    display:none;
-    z-index:20;
-  }
-  .overlay.show{ display:block; }
-
-  .sheet{
-    position:fixed;
-    left:0; right:0; bottom:0;
-    background: var(--panel);
-    border-radius: 16px 16px 0 0;
-    max-height: 72vh;
-    display:flex;
-    flex-direction:column;
-    transform: translateY(100%);
-    transition: transform 0.22s ease;
-    z-index:21;
-    padding-bottom: env(safe-area-inset-bottom);
-  }
-  .sheet.show{ transform: translateY(0); }
-  .sheet-head{
-    display:flex; align-items:center; justify-content:space-between;
-    padding: 14px 16px 10px 16px;
-    border-bottom: 1px solid var(--line);
-  }
-  .sheet-head h2{ margin:0; font-size:16px; color: var(--cream); font-weight:600; }
-  .sheet-close{
-    background:none; border:none; color: var(--display-dim); font-size:15px; padding:0 8px; min-height:44px; min-width:44px;
-  }
-  .history-list{
-    overflow-y:auto;
-    padding: 4px 10px 14px 10px;
-  }
-  .hist-empty{
-    color: var(--display-dim);
-    text-align:center;
-    padding: 30px 10px;
-    font-size:14px;
-  }
-  .hist-item{
-    display:flex;
-    align-items:center;
-    justify-content:space-between;
-    gap:10px;
-    padding: 11px 10px;
-    border-bottom: 1px solid var(--line);
-  }
-  .hist-text{
-    flex:1;
-    min-width:0;
-  }
-  .hist-expr{
-    font-family:'SF Mono', 'Menlo', monospace;
-    font-size:13px;
-    color: var(--display-dim);
-    overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
-  }
-  .hist-result{
-    font-family:'SF Mono', 'Menlo', monospace;
-    font-size:18px;
-    color: var(--display-fg);
-    font-weight:600;
-  }
-  .hist-del{
-    background: none;
-    border: 1px solid var(--line);
-    color: var(--sky-blue);
-    width:30px; height:30px;
-    border-radius:8px;
-    font-size:16px;
-    flex-shrink:0;
-  }
-  .hist-del:active{ background: var(--line); }
-
-  /* ---------- Settings sheet ---------- */
-  .settings-body{ padding: 6px 16px 20px 16px; }
-  .settings-row{
-    display:flex; align-items:center; justify-content:space-between;
-    padding: 14px 0;
-    border-bottom: 1px solid var(--line);
-  }
-  .settings-label{ font-size:15px; color: var(--cream); }
-  .settings-sub{ font-size:12px; color: var(--display-dim); margin-top:2px; }
-  .danger-btn{
-    width:100%;
-    margin-top:16px;
-    background: var(--dodger-red);
-    color: var(--cream);
-    border:none;
-    border-radius:10px;
-    padding:13px;
-    min-height:44px;
-    font-size:15px;
-    font-weight:600;
-  }
-  .danger-btn:active{ background: var(--dodger-red-press); }
-  select.precision{
-    background: var(--bg);
-    color: var(--cream);
-    border:1px solid var(--line);
-    border-radius:8px;
-    padding:0 8px;
-    min-height:44px;
-    font-size:14px;
-  }
-
-  /* ---------- Screen tabs ---------- */
-  .tabs{
-    display:flex;
-    gap:0;
-    background: var(--display-bg);
-    border: 1px solid var(--line);
-    border-radius:9px;
-    padding:0;
-  }
+  .iconbtn svg{ width:21px; height:21px; }
+  .iconbtn:active{ background: var(--key); }
+  .tabs{ display:flex; background: var(--key-dim); border-radius:25px; padding:3px; }
   .tab{
-    background:none;
-    border:none;
-    color: var(--display-dim);
-    font-size:12px;
-    letter-spacing:0.04em;
-    font-weight:600;
-    padding:0 12px;
-    min-height:44px;
-    border-radius:8px;
+    background:none; border:none; color: var(--soft);
+    font-size:16px; font-weight:700; width:100px; height:44px; border-radius:22px;
   }
   .tab.active{ background: var(--dodger-blue); color: var(--cream); }
-
   .screen{ display:none; flex:1; min-height:0; flex-direction:column; }
   .screen.show{ display:flex; }
 
+  /* ---------- Display ---------- */
+  .display{ background: var(--display-bg); margin:0 12px 10px 12px; border-radius:20px; padding:12px 14px 12px 16px; flex-shrink:0; }
+  .display-row{ display:flex; align-items:center; gap:10px; }
+  .display-text{ flex:1; min-width:0; }
+  .expr, .sub-val{
+    font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-weight:500;
+    color: var(--soft); white-space:nowrap; overflow-x:auto; scrollbar-width:none;
+    font-size:17px; min-height:23px;
+  }
+  .main-val{
+    font-size:52px; font-weight:800; letter-spacing:-.02em; line-height:1.15;
+    color: var(--display-fg); white-space:nowrap; overflow-x:auto; scrollbar-width:none;
+    font-variant-numeric: tabular-nums;
+  }
+  .main-val.long{ font-size:38px; line-height:1.574; }
+  .expr::-webkit-scrollbar, .main-val::-webkit-scrollbar, .sub-val::-webkit-scrollbar{ display:none; }
+  .unit-btn{
+    flex-shrink:0; width:74px; height:58px; padding:0; border:none; border-radius:16px;
+    background: var(--key); color: var(--cream); font-size:19px; font-weight:700; white-space:nowrap;
+  }
+  .unit-btn:active{ background: var(--dodger-blue); }
+  .unit-btn:disabled{ opacity:.3; }
+  .tape{ margin:8px 2px 0 0; line-height:0; }
+  .tape svg{ width:100%; height:auto; display:block; border-radius:9px; }
+  .tape text{ font: 800 15px -apple-system, "Segoe UI", sans-serif; fill:#0a1929; }
+
+  /* ---------- Keys ---------- */
+  .keypad-area{ flex:1; min-height:0; display:flex; flex-direction:column; gap:12px; padding:0 12px max(12px, env(safe-area-inset-bottom)) 12px; }
+  .fracs, .digits{ display:grid; grid-template-columns: repeat(4, 1fr); gap:8px; }
+  .fracs{ grid-auto-rows: clamp(34px, 5.5vh, 50px); flex-shrink:0; }
+  .digits{ flex:1; min-height:0; grid-auto-rows: 1fr; }
+  .two{ grid-column: span 2; }
+  .key{
+    border:none; border-radius:14px; padding:0; min-height:0;
+    font-size:29px; font-weight:700; color: var(--cream); background: var(--key);
+    display:flex; align-items:center; justify-content:center;
+  }
+  .key:active{ filter:brightness(1.35); transform: scale(0.97); }
+  .key.k-op{ background: var(--dodger-blue); font-size:32px; }
+  .key.k-eq{ background: var(--dodger-red); font-size:34px; }
+  .key.k-fn{ background: var(--navy-dark); font-size:20px; }
+  .key.k-fn svg{ width:26px; height:26px; }
+  .key.k-word{ font-size:21px; }
+  /* Fractions read like a tape: a row is a quarter inch, and the longer the mark, the brighter the key. */
+  .key.f16{ background:#122a44; color:#b9cde2; font-size:21px; }
+  .key.f8{ background:#1f4f80; font-size:21px; }
+  .key.f4{ background: var(--sky-blue); color:#04121f; font-size:21px; }
+  .fr sup, .fr sub{ font-size:.84em; line-height:0; }
+  .fr sup{ vertical-align:.3em; }
+  .fr sub{ vertical-align:-.12em; }
+
+  /* ---------- Number pad for the Cabinet screen and Settings ---------- */
+  .pad{
+    display:none; position:fixed; left:0; right:0; bottom:0; z-index:60;
+    background: var(--bg); border-top:1px solid var(--line);
+    padding:10px 12px max(12px, env(safe-area-inset-bottom)) 12px;
+    flex-direction:column; gap:10px;
+  }
+  .pad.show{ display:flex; }
+  .pad .fracs{ grid-auto-rows: clamp(34px, 5vh, 46px); gap:7px; }
+  .pad .digits{ flex:none; grid-auto-rows: clamp(40px, 6vh, 56px); gap:7px; }
+
+  @media (max-height: 740px){
+    .tape{ display:none; }
+    .main-val{ font-size:42px; }
+    .main-val.long{ font-size:32px; line-height:1.51; }
+    .expr, .sub-val{ font-size:15px; min-height:20px; }
+    .display{ padding:8px 12px 8px 14px; margin-bottom:8px; }
+    .keypad-area{ gap:8px; }
+    .fracs, .digits{ gap:6px; }
+    .key{ font-size:25px; }
+  }
+
+  /* ---------- Sheets ---------- */
+  .overlay{ position:fixed; inset:0; background: rgba(0,0,0,0.6); display:none; z-index:40; }
+  .overlay.show{ display:block; }
+  .sheet{
+    position:fixed; left:0; right:0; bottom:0; max-height:88vh; z-index:50;
+    background: var(--panel); border-radius:22px 22px 0 0;
+    transform: translateY(100%); visibility:hidden; transition: transform .22s ease, visibility 0s .22s;
+    display:flex; flex-direction:column; padding-bottom: env(safe-area-inset-bottom);
+  }
+  .sheet.show{ transform: translateY(0); visibility:visible; transition: transform .22s ease, visibility 0s; }
+  @media (prefers-reduced-motion: reduce){ .sheet, .sheet.show{ transition:none; } }
+  .sheet-head{ display:flex; align-items:center; justify-content:space-between; padding:12px 10px 8px 18px; border-bottom:1px solid var(--line); }
+  .sheet-head h2{ margin:0; font-size:20px; font-weight:800; }
+  .sheet-close{ background:none; border:none; color: var(--sky-blue); font-size:17px; font-weight:700; padding:0 12px; min-height:44px; min-width:44px; }
+  .history-list{ overflow-y:auto; padding:4px 10px 14px 10px; }
+  .hist-empty{ color: var(--soft); text-align:center; padding:30px 10px; font-size:16px; }
+  .hist-item{ display:flex; align-items:center; justify-content:space-between; gap:10px; padding:11px 8px; border-bottom:1px solid var(--line); }
+  .hist-text{ flex:1; min-width:0; }
+  .hist-expr{ font-family: ui-monospace, 'SF Mono', Menlo, monospace; font-size:14px; color: var(--soft); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .hist-result{ font-size:20px; font-weight:700; font-variant-numeric: tabular-nums; }
+  .hist-del{ background: var(--key-dim); border:none; color: var(--soft); width:44px; height:44px; border-radius:22px; font-size:16px; flex-shrink:0; }
+  .hist-del:active{ background: var(--key); }
+
+  /* ---------- Settings sheet ---------- */
+  .settings-body{ padding: 6px 16px 20px 16px; overflow-y:auto; min-height:0; }
+  .settings-row{ display:flex; align-items:center; justify-content:space-between; gap:12px; padding:14px 0; border-bottom:1px solid var(--line); }
+  .settings-row.stack{ display:block; }
+  .settings-label{ font-size:17px; font-weight:600; }
+  .settings-sub{ font-size:14px; color: var(--soft); margin-top:2px; line-height:1.35; }
+  .cab-set-head{ font-size:15px; font-weight:700; color: var(--soft); margin:22px 0 0 0; padding-bottom:6px; border-bottom:1px solid var(--line); }
+  .danger-btn{ width:100%; margin-top:14px; background: var(--key-dim); color:#ff8a8d; border:none; border-radius:14px; min-height:50px; font-size:16px; font-weight:700; }
+  .danger-btn:active{ background: var(--key); }
+  select.precision{ background: var(--key); color: var(--cream); border:none; border-radius:12px; padding:0 10px; min-height:48px; font-size:17px; font-weight:600; }
+
   /* ---------- Cabinet screen ---------- */
   input, textarea, select{ user-select:text; -webkit-user-select:text; }
-
-  .cab-scroll{
-    flex:1;
-    overflow-y:auto;
-    -webkit-overflow-scrolling:touch;
-    padding: 0 12px max(16px, env(safe-area-inset-bottom)) 12px;
+  .cab-scroll{ flex:1; overflow-y:auto; -webkit-overflow-scrolling:touch; padding:0 12px max(20px, env(safe-area-inset-bottom)) 12px; }
+  .stack8{ display:flex; flex-direction:column; gap:8px; margin-bottom:12px; }
+  .seg{ display:flex; background: var(--key-dim); border-radius:16px; padding:3px; }
+  .seg-btn{ flex:1; background:none; border:none; color: var(--soft); border-radius:13px; min-height:44px; font-size:16px; font-weight:700; }
+  .seg-btn.active{ background: var(--dodger-blue); color: var(--cream); }
+  .fi{
+    display:flex; align-items:center; justify-content:space-between; gap:12px;
+    background: var(--panel); border:2px solid transparent; border-radius:14px; min-height:54px; padding:4px 4px 4px 14px;
+    scroll-margin:10px;
   }
-  .cab-section{
-    background: var(--panel);
-    border: 1px solid var(--line);
-    border-radius:12px;
-    padding: 12px 14px;
-    margin-bottom:10px;
-  }
-  .cab-h{
-    font-size:12px;
-    letter-spacing:0.06em;
-    text-transform:uppercase;
-    color: var(--display-dim);
-    margin-bottom:10px;
-  }
-  .cab-field{ display:block; margin-bottom:10px; }
-  .cab-field:last-child{ margin-bottom:0; }
-  .cab-lab{ display:block; font-size:13px; color: var(--cream); margin-bottom:5px; }
-  .cab-hint{ color: var(--display-dim); font-size:12px; font-weight:400; }
+  .fi.on{ border-color: var(--sky-blue); background: var(--display-bg); }
+  .fl{ font-size:17px; line-height:1.25; }
+  .fl small{ display:block; font-size:13px; color: var(--soft); }
   .cab-in{
-    width:100%;
-    background: var(--display-bg);
-    border:1px solid var(--line);
-    border-radius:8px;
-    color: var(--display-fg);
-    font-family:'SF Mono','Menlo',monospace;
-    font-size:16px;
-    padding:9px 10px;
-    min-height:44px;
+    width:132px; flex-shrink:0; background:none; border:none; outline:none; text-align:right; padding:0 12px 0 0; min-height:44px;
+    color: var(--cream); font: 700 22px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; font-variant-numeric: tabular-nums; caret-color: var(--sky-blue);
   }
-  .cab-in::placeholder{ color:#3f6187; }
-  .cab-in:focus{ outline:none; border-color: var(--sky-blue); }
-  .cab-note{ font-size:12px; color: var(--display-dim); line-height:1.45; margin-top:8px; }
-  .cab-warn{
-    background:#3a1416;
-    border:1px solid var(--dodger-red);
-    color:#ffd7d8;
-    border-radius:12px;
-    padding:11px 13px;
-    font-size:13px;
-    line-height:1.5;
-    margin-bottom:10px;
-  }
+  .cab-in::placeholder{ color:#6b8cae; font-weight:500; font-size:17px; }
+  .set-input-wrap{ display:flex; gap:8px; margin-top:9px; align-items:center; scroll-margin:60px; }
+  .set-input-wrap .cab-in{ flex:1; width:auto; min-width:0; text-align:left; background: var(--display-bg); border:2px solid transparent; border-radius:12px; padding:0 12px; min-height:48px; }
+  .set-input-wrap .cab-in.on{ border-color: var(--sky-blue); }
+  .set-x{ color: var(--soft); }
+  .cab-note{ font-size:14px; color: var(--soft); line-height:1.4; margin:0 4px; }
+  .cab-note:empty{ display:none; }
+  .cab-h{ font-size:15px; font-weight:700; color: var(--soft); }
+  .cab-section{ background: var(--panel); border-radius:18px; padding:14px; margin-bottom:14px; }
+  .cab-warn{ background:#3a1416; color:#ffd7d8; border-radius:14px; padding:12px 14px; font-size:15px; line-height:1.4; margin-bottom:12px; }
   .cab-warn ul{ margin:6px 0 0 0; padding-left:18px; }
-  .cab-warn li{ margin:2px 0; }
-
-  .seg{ display:flex; gap:6px; }
-  .seg-sm{ margin: 4px 0 12px 0; }
-  .seg-btn{
-    flex:1;
-    background: var(--display-bg);
-    border:1px solid var(--line);
-    color: var(--display-dim);
-    border-radius:8px;
-    padding:9px 6px;
-    min-height:44px;
-    font-size:13px;
-    font-weight:600;
-  }
-  .seg-btn.active{ background: var(--dodger-blue); border-color: var(--dodger-blue); color: var(--cream); }
-  .seg-btn:disabled{ opacity:0.42; }
-
-  .cab-btn-sm{
-    background: var(--navy-dark);
-    border:none;
-    color: var(--cream);
-    border-radius:8px;
-    padding:8px 12px;
-    min-height:44px;
-    font-size:13px;
-    font-weight:600;
-    margin-top:4px;
-  }
-  .cab-btn-sm:active{ background: var(--navy-dark-press); }
-  .cab-go{
-    width:100%;
-    background: var(--dodger-red);
-    border:none;
-    color: var(--cream);
-    border-radius:10px;
-    padding:14px;
-    font-size:16px;
-    font-weight:600;
-    margin-bottom:10px;
-  }
-  .cab-go:active{ background: var(--dodger-red-press); }
-
+  .cab-btn-sm{ background: var(--key); border:none; color: var(--cream); border-radius:14px; min-height:48px; font-size:16px; font-weight:700; }
+  .cab-btn-sm:active{ background: var(--dodger-blue); }
   .boxrow{ display:flex; align-items:center; gap:8px; margin-bottom:8px; }
-  .boxrow .cab-in{ flex:1; min-width:0; }
-  .boxrow-tag{ font-size:12px; color: var(--display-dim); width:46px; flex-shrink:0; }
-  .boxrow-del{
-    background:none;
-    border:1px solid var(--line);
-    color: var(--sky-blue);
-    width:44px; height:44px;
-    border-radius:8px;
-    font-size:15px;
-    flex-shrink:0;
-  }
-  .boxrow-del:active{ background: var(--line); }
+  .boxrow .fi{ flex:1; }
+  .boxrow-del{ background: var(--key-dim); border:none; color: var(--soft); width:48px; height:48px; border-radius:24px; font-size:16px; flex-shrink:0; }
 
-  /* ---------- Cut list table ---------- */
-  .table-wrap{ overflow-x:auto; margin-top:2px; }
-  table.cutlist{ border-collapse:collapse; width:100%; font-size:13px; }
-  table.cutlist th{
-    text-align:left;
-    font-size:11px;
-    letter-spacing:0.05em;
-    text-transform:uppercase;
-    color: var(--display-dim);
-    padding:6px 8px;
-    border-bottom:1px solid var(--line);
-    white-space:nowrap;
-  }
-  table.cutlist td{ padding:8px; border-bottom:1px solid var(--line); vertical-align:top; color: var(--cream); }
-  table.cutlist td.cutat{ font-family:'SF Mono','Menlo',monospace; white-space:nowrap; }
-  table.cutlist td.setby{ font-size:12px; color: var(--display-dim); }
-  table.cutlist td.partname{ min-width:96px; }
-  table.cutlist tr.est td{ color:#ffd7d8; }
-  .cab-tot{ font-size:13px; color: var(--cream); line-height:1.65; margin-top:14px; }
-  .cab-tot .k{ color: var(--display-dim); }
-  .cab-tot b{ font-family:'SF Mono','Menlo',monospace; font-weight:600; }
-  .row-btns{ display:flex; gap:8px; margin-top:14px; }
-  .cab-copy{
-    flex:1;
-    background: var(--sky-blue);
-    border:none;
-    color:#06131f;
-    border-radius:8px;
-    padding:11px;
-    min-height:44px;
-    font-size:14px;
-    font-weight:600;
-  }
-  .cab-copy:active{ background: var(--sky-blue-press); }
-  .cab-save{
-    flex:1;
-    background: var(--dodger-blue);
-    border:none;
-    color: var(--cream);
-    border-radius:8px;
-    padding:11px;
-    min-height:44px;
-    font-size:14px;
-    font-weight:600;
-  }
-  .cab-save:active{ background: var(--dodger-blue-press); }
+  /* ---------- Cut list ---------- */
+  .part{ display:flex; align-items:flex-start; gap:10px; padding:9px 0; border-top:1px solid var(--line); }
+  .cab-h + .part{ border-top:none; }
+  .part .pl{ font-size:19px; font-weight:800; color: var(--sky-blue); width:22px; flex-shrink:0; }
+  .part .pn{ flex:1; min-width:0; font-size:16px; line-height:1.3; padding-top:1px; }
+  .part .pn small{ display:block; font-size:13px; color: var(--soft); margin-top:2px; }
+  .part .pc{ text-align:right; font-size:19px; font-weight:700; font-variant-numeric: tabular-nums; flex-shrink:0; }
+  .part .pc small{ display:block; font-size:14px; font-weight:600; color: var(--soft); }
+  .part.est .pc{ color: var(--est); }
+  .cab-quiet{ color: var(--soft); font-size:16px; padding-top:6px; }
+  .cab-est{ color: var(--est); font-size:14px; line-height:1.4; margin-top:8px; }
+  .cab-tot{ font-size:15px; line-height:1.6; margin-top:12px; }
+  .cab-tot .k{ color: var(--soft); }
+  .row-btns, .cabhist-btns{ display:flex; gap:8px; margin-top:12px; }
+  .cab-copy, .cab-save{ flex:1; border:none; border-radius:14px; min-height:48px; font-size:16px; font-weight:700; color: var(--cream); background: var(--key); }
+  .cab-save{ background: var(--dodger-blue); }
+  .cab-copy:active, .cab-save:active{ filter:brightness(1.3); }
+  /* With the pad open there is room for the sizes only. */
+  .typing .part{ padding:5px 0; }
+  .typing .part .pn small, .typing .cab-tot, .typing .row-btns{ display:none; }
+  .typing .part .pc{ display:flex; gap:8px; align-items:baseline; }
+  .typing .part .pc small{ width:24px; }
 
-  /* ---------- Cabinet history rows ---------- */
-  .cabhist-item{
-    padding: 11px 10px;
-    border-bottom: 1px solid var(--line);
-  }
-  .cabhist-meta{
-    font-family:'SF Mono','Menlo',monospace;
-    font-size:12px;
-    color: var(--display-dim);
-  }
-  .cabhist-title{
-    font-family:'SF Mono','Menlo',monospace;
-    font-size:15px;
-    color: var(--display-fg);
-    font-weight:600;
-    margin-top:2px;
-  }
-  .cabhist-btns{ display:flex; gap:8px; margin-top:9px; }
-  .cabhist-btns .cab-copy{ flex:1; padding:8px; font-size:12px; }
-  .cabhist-btns .cab-save{ flex:1; padding:8px; font-size:12px; }
-
-  /* ---------- Cabinet settings rows ---------- */
-  .settings-body{ overflow-y:auto; min-height:0; }
-  .settings-row.stack{ display:block; }
-  .cab-set-head{
-    font-size:12px;
-    letter-spacing:0.06em;
-    text-transform:uppercase;
-    color: var(--sky-blue);
-    margin: 20px 0 0 0;
-    padding-bottom:6px;
-    border-bottom:1px solid var(--line);
-  }
-  .set-input-wrap{ display:flex; gap:8px; margin-top:9px; align-items:center; }
-  .set-input-wrap .cab-in{ font-size:15px; padding:8px 10px; flex:1; min-width:0; }
-  .set-x{ color: var(--display-dim); font-size:14px; flex-shrink:0; }
+  .cabhist-item{ padding:12px 8px; border-bottom:1px solid var(--line); }
+  .cabhist-meta{ font-size:14px; color: var(--soft); }
+  .cabhist-title{ font-size:18px; font-weight:700; margin-top:2px; }
 </style>
 </head>
 <body>
@@ -518,8 +249,8 @@
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v5h5"/><path d="M3.05 13A9 9 0 1 0 6 5.3L3 8"/><path d="M12 7v5l4 2"/></svg>
     </button>
     <div class="tabs">
-      <button class="tab active" data-screen="calc">INCH</button>
-      <button class="tab" data-screen="cabinet">CABINET</button>
+      <button class="tab active" data-screen="calc">Inch</button>
+      <button class="tab" data-screen="cabinet">Cabinet</button>
     </div>
     <button class="iconbtn" id="settingsBtn" aria-label="Settings">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.6 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
@@ -528,144 +259,121 @@
 
   <div class="screen show" id="calcScreen">
   <div class="display">
-    <div class="display-text">
-    <div class="expr" id="exprLine">&nbsp;</div>
-    <div class="main-val" id="mainVal">0"</div>
-    <div class="sub-val" id="subVal">0.000"</div>
+    <div class="display-row">
+      <div class="display-text">
+        <div class="expr" id="exprLine">&nbsp;</div>
+        <div class="main-val" id="mainVal">0"</div>
+        <div class="sub-val" id="subVal">0.000"</div>
+      </div>
+      <button class="unit-btn" id="unitBtn" disabled>→ ft</button>
     </div>
-    <button class="unit-btn" id="unitBtn" disabled>→ ft</button>
+    <div class="tape" id="tape" aria-hidden="true"></div>
   </div>
 
   <div class="keypad-area">
-    <div class="numpad">
-      <button class="key k-num" data-num="1">1</button>
-      <button class="key k-num" data-num="2">2</button>
-      <button class="key k-num" data-num="3">3</button>
-      <button class="key k-num" data-num="4">4</button>
-      <button class="key k-num" data-num="5">5</button>
-      <button class="key k-num" data-num="6">6</button>
-      <button class="key k-num" data-num="7">7</button>
-      <button class="key k-num" data-num="8">8</button>
-      <button class="key k-num" data-num="9">9</button>
-      <div class="split">
-        <button class="key k-num" data-action="dot">.</button>
-        <button class="key k-num" data-action="feet" aria-label="feet">ft</button>
-      </div>
-      <button class="key k-num" data-num="0">0</button>
-      <button class="key k-num k-back" data-action="back">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 4H8l-7 8 7 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z"/><path d="M18 9l-6 6M12 9l6 6"/></svg>
-      </button>
-      <button class="key k-ac" data-action="ac">AC</button>
-      <button class="key k-op" data-op="+">+</button>
-      <button class="key k-op" data-op="−">−</button>
-      <button class="key k-op" data-op="×">×</button>
-      <button class="key k-op" data-op="÷">÷</button>
-      <button class="key k-eq" data-action="eq">=</button>
+    <div class="fracs">
+      <button class="key f16" data-frac="1/16" aria-label="1/16"><span class="fr"><sup>1</sup>⁄<sub>16</sub></span></button>
+      <button class="key f8" data-frac="1/8" aria-label="1/8"><span class="fr"><sup>1</sup>⁄<sub>8</sub></span></button>
+      <button class="key f16" data-frac="3/16" aria-label="3/16"><span class="fr"><sup>3</sup>⁄<sub>16</sub></span></button>
+      <button class="key f4" data-frac="1/4" aria-label="1/4"><span class="fr"><sup>1</sup>⁄<sub>4</sub></span></button>
+      <button class="key f16" data-frac="5/16" aria-label="5/16"><span class="fr"><sup>5</sup>⁄<sub>16</sub></span></button>
+      <button class="key f8" data-frac="3/8" aria-label="3/8"><span class="fr"><sup>3</sup>⁄<sub>8</sub></span></button>
+      <button class="key f16" data-frac="7/16" aria-label="7/16"><span class="fr"><sup>7</sup>⁄<sub>16</sub></span></button>
+      <button class="key f4" data-frac="1/2" aria-label="1/2"><span class="fr"><sup>1</sup>⁄<sub>2</sub></span></button>
+      <button class="key f16" data-frac="9/16" aria-label="9/16"><span class="fr"><sup>9</sup>⁄<sub>16</sub></span></button>
+      <button class="key f8" data-frac="5/8" aria-label="5/8"><span class="fr"><sup>5</sup>⁄<sub>8</sub></span></button>
+      <button class="key f16" data-frac="11/16" aria-label="11/16"><span class="fr"><sup>11</sup>⁄<sub>16</sub></span></button>
+      <button class="key f4" data-frac="3/4" aria-label="3/4"><span class="fr"><sup>3</sup>⁄<sub>4</sub></span></button>
+      <button class="key f16" data-frac="13/16" aria-label="13/16"><span class="fr"><sup>13</sup>⁄<sub>16</sub></span></button>
+      <button class="key f8" data-frac="7/8" aria-label="7/8"><span class="fr"><sup>7</sup>⁄<sub>8</sub></span></button>
+      <button class="key f16" data-frac="15/16" aria-label="15/16"><span class="fr"><sup>15</sup>⁄<sub>16</sub></span></button>
+      <button class="key k-fn" data-action="ce" aria-label="Clear this number">C</button>
     </div>
-    <div class="fracpad">
-      <button class="key k-clear" data-action="ce">C</button>
-      <button class="key k-frac f16" data-frac="1/16">1/16</button>
-      <button class="key k-frac f8" data-frac="1/8">1/8</button>
-      <button class="key k-frac f16" data-frac="3/16">3/16</button>
-      <button class="key k-frac f4" data-frac="1/4">1/4</button>
-      <button class="key k-frac f16" data-frac="5/16">5/16</button>
-      <button class="key k-frac f8" data-frac="3/8">3/8</button>
-      <button class="key k-frac f16" data-frac="7/16">7/16</button>
-      <button class="key k-frac f4" data-frac="1/2">1/2</button>
-      <button class="key k-frac f16" data-frac="9/16">9/16</button>
-      <button class="key k-frac f8" data-frac="5/8">5/8</button>
-      <button class="key k-frac f16" data-frac="11/16">11/16</button>
-      <button class="key k-frac f4" data-frac="3/4">3/4</button>
-      <button class="key k-frac f16" data-frac="13/16">13/16</button>
-      <button class="key k-frac f8" data-frac="7/8">7/8</button>
-      <button class="key k-frac f16" data-frac="15/16">15/16</button>
+    <div class="digits">
+      <button class="key k-fn" data-action="ac" aria-label="Clear everything">AC</button>
+      <button class="key k-fn" data-action="back" aria-label="Backspace"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 4H8l-7 8 7 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z"/><path d="M18 9l-6 6M12 9l6 6"/></svg></button>
+      <button class="key k-fn" data-action="feet" aria-label="feet">ft</button>
+      <button class="key k-op" data-op="÷">÷</button>
+      <button class="key" data-num="1">1</button><button class="key" data-num="2">2</button><button class="key" data-num="3">3</button>
+      <button class="key k-op" data-op="×">×</button>
+      <button class="key" data-num="4">4</button><button class="key" data-num="5">5</button><button class="key" data-num="6">6</button>
+      <button class="key k-op" data-op="−">−</button>
+      <button class="key" data-num="7">7</button><button class="key" data-num="8">8</button><button class="key" data-num="9">9</button>
+      <button class="key k-op" data-op="+">+</button>
+      <button class="key two" data-num="0">0</button>
+      <button class="key" data-action="dot">.</button>
+      <button class="key k-eq" data-action="eq">=</button>
     </div>
   </div>
   </div>
 
   <div class="screen" id="cabinetScreen">
     <div class="cab-scroll">
-
       <div class="cab-warn" id="cabSetupWarn" style="display:none"></div>
 
-      <div class="cab-section">
-        <div class="cab-h">Bottom method</div>
+      <div class="stack8">
+        <label class="fi"><span class="fl">Opening width</span><input class="cab-in" id="cabOpenW" type="text" inputmode="none" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="e.g. 19 5/16"></label>
+        <div id="singleWrap"><label class="fi"><span class="fl">Opening height</span><input class="cab-in" id="cabOpenH" type="text" inputmode="none" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="e.g. 6"></label></div>
+        <div id="stackWrap" style="display:none">
+          <div id="boxRows"></div>
+          <div class="stack8" style="margin-bottom:0">
+            <button class="cab-btn-sm" id="addBoxRow">Add box</button>
+            <label class="fi"><span class="fl">Total opening height<small>Only checks the stack</small></span><input class="cab-in" id="cabOpenHTotal" type="text" inputmode="none" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="optional"></label>
+            <div class="cab-note" id="stackSum"></div>
+          </div>
+        </div>
+        <label class="fi"><span class="fl">Depth<small id="depthHint"></small></span><input class="cab-in" id="cabDepth" type="text" inputmode="none" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="slide length"></label>
+      </div>
+
+      <div class="cab-section" id="cabResults"></div>
+
+      <div class="cab-h" style="margin:0 4px 8px">How the box is built</div>
+      <div class="stack8">
         <div class="seg">
           <button class="seg-btn active" data-bm="surface">Surface-mount</button>
           <button class="seg-btn" data-bm="dado">Dado (captured)</button>
         </div>
-        <div class="cab-note" id="bmNote"></div>
-        <div id="dadoWrap" style="display:none; margin-top:12px">
-          <label class="cab-field">
-            <span class="cab-lab">Groove depth <span class="cab-hint">(Alm Fab &sect;2.4: 1/4")</span></span>
-            <input class="cab-in" id="cabDadoDepth" type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="1/4">
-          </label>
-          <label class="cab-field">
-            <span class="cab-lab">Groove setback from bottom edge <span class="cab-hint">(Alm Fab &sect;2.4: 1/4")</span></span>
-            <input class="cab-in" id="cabDadoSetback" type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="1/4">
-          </label>
-          <div class="cab-note">Groove <b>width</b> is the measured bottom-panel thickness from Settings, not a nominal figure. Alm Fab: <i>&ldquo;1/4&quot; plywood is often thinner than what it&rsquo;s supposed to be&hellip; it should insert easily without pressure, but have play side to side.&rdquo;</i></div>
-        </div>
-      </div>
-
-      <div class="cab-section">
-        <div class="cab-h">Opening</div>
-
-        <label class="cab-field">
-          <span class="cab-lab">Opening width</span>
-          <input class="cab-in" id="cabOpenW" type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="e.g. 19 5/16">
-        </label>
-
-        <div class="seg seg-sm">
+        <div class="seg">
           <button class="seg-btn active" data-hmode="single">Single box</button>
           <button class="seg-btn" data-hmode="stack">Stacked boxes</button>
         </div>
-
-        <div id="singleWrap">
-          <label class="cab-field">
-            <span class="cab-lab">Opening height</span>
-            <input class="cab-in" id="cabOpenH" type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="e.g. 6">
-          </label>
-          <div class="cab-note" id="heightClearNote"></div>
-        </div>
-
-        <div id="stackWrap" style="display:none">
-          <label class="cab-field">
-            <span class="cab-lab">Opening height <span class="cab-hint">(total, optional &mdash; used only to check the stack)</span></span>
-            <input class="cab-in" id="cabOpenHTotal" type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="e.g. 30">
-          </label>
-          <span class="cab-lab">Box heights <span class="cab-hint">(final box heights &mdash; clearance already taken off)</span></span>
-          <div id="boxRows"></div>
-          <button class="cab-btn-sm" id="addBoxRow">+ Add box</button>
-          <div class="cab-note" id="stackSum"></div>
-        </div>
-      </div>
-
-      <div class="cab-section">
-        <div class="cab-h">Depth &amp; allowance</div>
-        <label class="cab-field">
-          <span class="cab-lab">Depth <span class="cab-hint" id="depthHint"></span></span>
-          <input class="cab-in" id="cabDepth" type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="blank = use saved slide length">
-        </label>
-        <label class="cab-field">
-          <span class="cab-lab">Bottom trim allowance <span class="cab-hint">(taken off each dimension)</span></span>
-          <input class="cab-in" id="cabTrim" type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="1/16">
-        </label>
-      </div>
-
-      <div class="cab-section">
-        <div class="cab-h">Inset front setback <span class="cab-hint">(optional)</span></div>
-        <label class="cab-field">
-          <span class="cab-lab">Drawer front thickness</span>
-          <input class="cab-in" id="cabFrontThick" type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="e.g. 3/4">
-        </label>
+        <div class="cab-note" id="bmNote"></div>
+        <div id="dadoWrap" style="display:none"><div class="stack8" style="margin-bottom:0">
+          <label class="fi"><span class="fl">Groove depth<small>Alm Fab 2.4: 1/4"</small></span><input class="cab-in" id="cabDadoDepth" type="text" inputmode="none" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="not set"></label>
+          <label class="fi"><span class="fl">Groove setback<small>From the bottom edge</small></span><input class="cab-in" id="cabDadoSetback" type="text" inputmode="none" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="not set"></label>
+        </div></div>
+        <label class="fi"><span class="fl">Bottom trim allowance<small>Off each dimension</small></span><input class="cab-in" id="cabTrim" type="text" inputmode="none" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="none"></label>
+        <div class="cab-note" id="heightClearNote"></div>
+        <label class="fi"><span class="fl">Inset front thickness<small>Optional</small></span><input class="cab-in" id="cabFrontThick" type="text" inputmode="none" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="e.g. 3/4"></label>
         <div class="cab-note" id="frontSetbackNote"></div>
       </div>
+    </div>
+  </div>
 
-      <button class="cab-go" id="cabCalcBtn">Calculate cut list</button>
-
-      <div class="cab-section" id="cabResults" style="display:none"></div>
-
+  <div class="pad" id="pad" role="group" aria-label="Number pad">
+    <div class="fracs">
+      <button class="key f16" data-pad="1/16" aria-label="1/16"><span class="fr"><sup>1</sup>⁄<sub>16</sub></span></button>
+      <button class="key f8" data-pad="1/8" aria-label="1/8"><span class="fr"><sup>1</sup>⁄<sub>8</sub></span></button>
+      <button class="key f16" data-pad="3/16" aria-label="3/16"><span class="fr"><sup>3</sup>⁄<sub>16</sub></span></button>
+      <button class="key f4" data-pad="1/4" aria-label="1/4"><span class="fr"><sup>1</sup>⁄<sub>4</sub></span></button>
+      <button class="key f16" data-pad="5/16" aria-label="5/16"><span class="fr"><sup>5</sup>⁄<sub>16</sub></span></button>
+      <button class="key f8" data-pad="3/8" aria-label="3/8"><span class="fr"><sup>3</sup>⁄<sub>8</sub></span></button>
+      <button class="key f16" data-pad="7/16" aria-label="7/16"><span class="fr"><sup>7</sup>⁄<sub>16</sub></span></button>
+      <button class="key f4" data-pad="1/2" aria-label="1/2"><span class="fr"><sup>1</sup>⁄<sub>2</sub></span></button>
+      <button class="key f16" data-pad="9/16" aria-label="9/16"><span class="fr"><sup>9</sup>⁄<sub>16</sub></span></button>
+      <button class="key f8" data-pad="5/8" aria-label="5/8"><span class="fr"><sup>5</sup>⁄<sub>8</sub></span></button>
+      <button class="key f16" data-pad="11/16" aria-label="11/16"><span class="fr"><sup>11</sup>⁄<sub>16</sub></span></button>
+      <button class="key f4" data-pad="3/4" aria-label="3/4"><span class="fr"><sup>3</sup>⁄<sub>4</sub></span></button>
+      <button class="key f16" data-pad="13/16" aria-label="13/16"><span class="fr"><sup>13</sup>⁄<sub>16</sub></span></button>
+      <button class="key f8" data-pad="7/8" aria-label="7/8"><span class="fr"><sup>7</sup>⁄<sub>8</sub></span></button>
+      <button class="key f16" data-pad="15/16" aria-label="15/16"><span class="fr"><sup>15</sup>⁄<sub>16</sub></span></button>
+      <button class="key k-fn" data-pad="C" aria-label="Clear this number">C</button>
+    </div>
+    <div class="digits">
+      <button class="key" data-pad="1">1</button><button class="key" data-pad="2">2</button><button class="key" data-pad="3">3</button><button class="key k-fn" data-pad="back" aria-label="Backspace"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 4H8l-7 8 7 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z"/><path d="M18 9l-6 6M12 9l6 6"/></svg></button>
+      <button class="key" data-pad="4">4</button><button class="key" data-pad="5">5</button><button class="key" data-pad="6">6</button><button class="key" data-pad=".">.</button>
+      <button class="key" data-pad="7">7</button><button class="key" data-pad="8">8</button><button class="key" data-pad="9">9</button><button class="key k-fn" data-pad="done">Done</button>
+      <button class="key two" data-pad="0">0</button><button class="key k-op k-word two" data-pad="next">Next</button>
     </div>
   </div>
 
@@ -705,7 +413,7 @@
         <div class="settings-label">Plywood thickness</div>
         <div class="settings-sub">Measured/actual thickness, not nominal &mdash; caliper the sheet you are cutting.</div>
         <div class="set-input-wrap">
-          <input class="cab-in" id="setPlyThick" type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="not set">
+          <input class="cab-in" id="setPlyThick" type="text" inputmode="none" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="not set">
           <select class="precision" id="setPlyUnit">
             <option value="in">in</option>
             <option value="mm">mm</option>
@@ -717,7 +425,7 @@
         <div class="settings-label">Bottom panel thickness</div>
         <div class="settings-sub">Measured. Sets the dado groove width; 1/4" ply is usually thinner than nominal.</div>
         <div class="set-input-wrap">
-          <input class="cab-in" id="setBottomThick" type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="not set">
+          <input class="cab-in" id="setBottomThick" type="text" inputmode="none" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="not set">
           <select class="precision" id="setBottomUnit">
             <option value="in">in</option>
             <option value="mm">mm</option>
@@ -729,7 +437,7 @@
         <div class="settings-label">Drawer slide length</div>
         <div class="settings-sub">Inches. Used as the default box depth.</div>
         <div class="set-input-wrap">
-          <input class="cab-in" id="setSlideLen" type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="not set">
+          <input class="cab-in" id="setSlideLen" type="text" inputmode="none" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="not set">
         </div>
       </div>
 
@@ -737,7 +445,7 @@
         <div class="settings-label">Slide clearance per side</div>
         <div class="settings-sub">Inches. Taken off each side of the opening width. Measure it off the slides &mdash; do not assume.</div>
         <div class="set-input-wrap">
-          <input class="cab-in" id="setSlideClear" type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="not set">
+          <input class="cab-in" id="setSlideClear" type="text" inputmode="none" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="not set">
         </div>
       </div>
 
@@ -745,7 +453,7 @@
         <div class="settings-label">Box height clearance per side</div>
         <div class="settings-sub">Inches, taken off the opening top and bottom. Slide makers want 1/8" minimum each side.</div>
         <div class="set-input-wrap">
-          <input class="cab-in" id="setHeightClear" type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="not set">
+          <input class="cab-in" id="setHeightClear" type="text" inputmode="none" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="not set">
         </div>
       </div>
 
@@ -753,9 +461,9 @@
         <div class="settings-label">Sheet size</div>
         <div class="settings-sub">Width &times; height of the sheet you buy. Used only for the sheet count.</div>
         <div class="set-input-wrap">
-          <input class="cab-in" id="setSheetW" type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="width">
+          <input class="cab-in" id="setSheetW" type="text" inputmode="none" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="width">
           <span class="set-x">&times;</span>
-          <input class="cab-in" id="setSheetH" type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="height">
+          <input class="cab-in" id="setSheetH" type="text" inputmode="none" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="height">
           <select class="precision" id="setSheetUnit">
             <option value="in">in</option>
             <option value="mm">mm</option>
@@ -787,11 +495,13 @@
   let curExact = null;    // exact value of an entry the → ft / → in button converted, until a key changes it
   let showFeet = localStorage.getItem(FEET_KEY) === '1'; // results as 8' 5 1/2" instead of 101 1/2"
   let justEvaluated = false;
+  let lastCalc = [];      // the tokens behind the answer on screen, to show above it
 
   const exprLine = document.getElementById('exprLine');
   const mainVal = document.getElementById('mainVal');
   const subVal = document.getElementById('subVal');
   const unitBtn = document.getElementById('unitBtn');
+  const tape = document.getElementById('tape');
 
   function fracToDecimal(f){
     const [n,d] = f.split('/').map(Number);
@@ -805,11 +515,12 @@
     if (p.fraction) v += fracToDecimal(p.fraction);
     return v;
   }
-  function partsText(p){
+  function partsText(p, keepZero){
     let s = p.whole === '' ? '0' : p.whole;
     if (p.decimal !== null) s += '.' + p.decimal;
-    if (p.fraction) s += ' ' + p.fraction;
-    return s;
+    if (!p.fraction) return s;
+    if (!keepZero && (s === '0' || s === '-0')) return s.replace('0', '') + p.fraction;
+    return s + ' ' + p.fraction;
   }
   function inchPart(){ return { whole: curWhole, decimal: curDecimal, fraction: curFraction }; }
   function hasInches(){ return curWhole !== '' || curDecimal !== null || curFraction !== null; }
@@ -830,7 +541,7 @@
   function formatEntryString(){
     if (!hasEntry()) return '';
     if (!curFeet) return partsText(inchPart()) + '"';
-    return partsText(curFeet) + "'" + (hasInches() ? ' ' + partsText(inchPart()) + '"' : '');
+    return partsText(curFeet) + "'" + (hasInches() ? ' ' + partsText(inchPart(), true) + '"' : '');
   }
 
   function reduceFraction(n, d){
@@ -854,10 +565,8 @@
     const neg = value < 0;
     const abs = Math.abs(value);
     const { whole, num, den } = decimalToFraction(abs, precision);
-    let s = String(whole);
-    if (num !== 0) s += ' ' + num + '/' + den;
-    s += '"';
-    return (neg ? '-' : '') + s;
+    const s = num === 0 ? String(whole) : (whole === 0 ? '' : whole + ' ') + num + '/' + den;
+    return (neg ? '-' : '') + s + '"';
   }
 
   // Rounds first, then splits, so 95.99" reads 8' 0" and never 7' 12".
@@ -887,14 +596,15 @@
     }
   }
 
-  function buildExpressionDisplay(extraLiveEntry){
+  function buildExpressionDisplay(extraLiveEntry, list){
     let parts = [];
-    tokens.forEach((t, i) => {
+    (list || tokens).forEach((t, i) => {
       if (i > 0) parts.push(t.op);
       // A number multiplied or divided by is a count, so it never turns into feet.
       const count = t.op === '×' || t.op === '÷';
       parts.push(count ? formatInches(t.value) : formatValue(t.value));
     });
+    if (list) return parts.join(' ') + ' =';
     if (extraLiveEntry !== undefined && extraLiveEntry !== ''){
       if (tokens.length > 0) parts.push(pendingOp || '');
       parts.push(extraLiveEntry);
@@ -902,6 +612,20 @@
       parts.push(pendingOp);
     }
     return parts.join(' ');
+  }
+
+  // Two inches of tape measure with the answer marked on it.
+  function drawTape(value){
+    const size = Math.round(Math.abs(value) * precision) / precision;
+    const from = Math.floor(size), W = 392, side = 8, step = (W - 2 * side) / 32;
+    let s = '<svg viewBox="0 0 ' + W + ' 56"><rect width="' + W + '" height="56" fill="#f2c94c"/>';
+    for (let i = 0; i <= 32; i++){
+      const n = i % 16, tall = n === 0 ? 40 : n === 8 ? 30 : n % 4 === 0 ? 23 : n % 2 === 0 ? 16 : 10;
+      s += '<rect x="' + (side + i * step - 0.9) + '" width="' + (n === 0 ? 2.4 : 1.7) + '" height="' + tall + '" fill="#0a1929"/>';
+    }
+    const at = side + (size - from) * 16 * step;
+    s += '<text x="' + (side + 6) + '" y="51">' + from + '</text><text x="' + (side + 16 * step + 6) + '" y="51">' + (from + 1) + '</text>';
+    return s + '<rect x="' + (at - 1.5) + '" width="3" height="56" fill="#d92b2f"/><path d="M' + (at - 8) + ' 56h16l-8-12z" fill="#d92b2f"/></svg>';
   }
 
   function shownValue(){
@@ -913,7 +637,8 @@
 
   function render(){
     const v = shownValue(), inFeet = shownInFeet();
-    exprLine.textContent = buildExpressionDisplay(hasEntry() ? formatEntryString() : undefined) || '\u00A0';
+    exprLine.textContent = (justEvaluated && lastCalc.length > 1 ? buildExpressionDisplay(undefined, lastCalc)
+      : buildExpressionDisplay(hasEntry() ? formatEntryString() : undefined)) || '\u00A0';
     mainVal.textContent = hasEntry() ? formatEntryString() : formatValue(v);
     mainVal.className = 'main-val' + (mainVal.textContent.length > 9 ? ' long' : '');
     // Under the answer: the same length in the other unit, then as a decimal.
@@ -921,6 +646,7 @@
     subVal.textContent = (other ? other + ' · ' : '') + formatDecimal(v);
     unitBtn.textContent = inFeet ? '→ in' : '→ ft';
     unitBtn.disabled = !inFeet && !reachesAFoot(v);
+    tape.innerHTML = drawTape(v);
   }
 
   function resetEntry(){
@@ -1078,6 +804,7 @@
     const resultStr = formatInches(result);
     addHistory(exprStr, resultStr);
 
+    lastCalc = tokens;
     tokens = [{ value: result, op: null }];
     pendingOp = null;
     resetEntry();
@@ -1117,10 +844,12 @@
   const historyList = document.getElementById('historyList');
 
   function openSheet(sheet){
+    closePad();
     overlay.classList.add('show');
     sheet.classList.add('show');
   }
   function closeSheets(){
+    closePad();
     overlay.classList.remove('show');
     historySheet.classList.remove('show');
     settingsSheet.classList.remove('show');
@@ -1185,19 +914,8 @@
   }
 
   function recallResult(resultStr){
-    // parse "12 3/4"" or "12"" back into a value and load as fresh entry
-    const clean = resultStr.replace('"','').trim();
-    const negative = clean.startsWith('-');
-    const body = negative ? clean.slice(1) : clean;
-    const spaceParts = body.split(' ');
-    let whole = parseFloat(spaceParts[0] || '0');
-    let frac = 0;
-    if (spaceParts[1] && spaceParts[1].includes('/')){
-      const [n,d] = spaceParts[1].split('/').map(Number);
-      frac = n/d;
-    }
-    let val = whole + frac;
-    if (negative) val = -val;
+    const val = parseDim(resultStr);
+    if (!isFinite(val)) return;
     tokens = [];
     pendingOp = null;
     loadValueIntoEntry(val);
@@ -1369,6 +1087,7 @@
       refreshSetupWarn();
       updateDepthHint();
       updateHeightClearNote();
+      cabUpdate();
     });
   });
 
@@ -1415,8 +1134,8 @@
   function updateDepthHint(){
     const sl = parseDim(cabSettings.slideLen);
     depthHint.textContent = isFinite(sl)
-      ? '(defaults to slide length ' + formatInches(sl) + ')'
-      : '(no slide length saved)';
+      ? 'Blank uses the slide, ' + formatInches(sl)
+      : 'No slide length saved';
   }
 
   function updateHeightClearNote(){
@@ -1449,8 +1168,8 @@
 
   function updateBottomMethodNote(){
     bmNote.innerHTML = cabBottomMethod === 'dado'
-      ? 'Bottom captured in a groove, per Alm Fab &sect;2.4&ndash;2.5. Needs a measured bottom-panel thickness for the groove width.'
-      : 'Bottom cut to the full box footprint and fixed to the underside. This is the drawer-bank method &mdash; Alm Fab&rsquo;s own bottom is captured in a groove.';
+      ? 'Bottom held in a groove (Alm Fab 2.4). The groove is as wide as the bottom panel you measured in Settings.'
+      : 'Bottom cut to the full box footprint and fixed to the underside, like the drawer bank.';
   }
 
   // ---------- Stacked box height rows ----------
@@ -1458,13 +1177,16 @@
     const row = document.createElement('div');
     row.className = 'boxrow';
 
+    const line = document.createElement('label');
+    line.className = 'fi';
     const tag = document.createElement('span');
-    tag.className = 'boxrow-tag';
+    tag.className = 'fl boxrow-tag';
+    tag.innerHTML = '<span></span><small>Final box height</small>';
 
     const inp = document.createElement('input');
     inp.className = 'cab-in boxheight';
     inp.type = 'text';
-    inp.inputMode = 'text';
+    inp.inputMode = 'none';
     inp.autocomplete = 'off';
     inp.spellcheck = false;
     inp.placeholder = 'height';
@@ -1475,13 +1197,17 @@
     del.className = 'boxrow-del';
     del.textContent = '✕';
     del.addEventListener('click', function(){
+      closePad();
       row.remove();
       renumberBoxRows();
       updateStackSum();
+      cabUpdate();
     });
 
-    row.appendChild(tag);
-    row.appendChild(inp);
+    del.setAttribute('aria-label', 'Remove this box');
+    line.appendChild(tag);
+    line.appendChild(inp);
+    row.appendChild(line);
     row.appendChild(del);
     boxRows.appendChild(row);
     renumberBoxRows();
@@ -1490,7 +1216,7 @@
 
   function renumberBoxRows(){
     Array.prototype.forEach.call(boxRows.querySelectorAll('.boxrow'), function(r, i){
-      r.querySelector('.boxrow-tag').textContent = 'Box ' + (i + 1);
+      r.querySelector('.boxrow-tag span').textContent = 'Box ' + (i + 1);
     });
   }
 
@@ -1539,6 +1265,8 @@
         addBoxRow();
         addBoxRow();
       }
+      closePad();
+      cabUpdate();
     });
   });
 
@@ -1725,64 +1453,34 @@
   // ---------- Rendering the cut list ----------
   function renderCabResults(){
     cabResults.innerHTML = '';
-    if (!cabLast){ cabResults.style.display = 'none'; return; }
-    cabResults.style.display = '';
+    cabResults.style.display = missingSettings().length ? 'none' : '';
+
+    const h = document.createElement('div');
+    h.className = 'cab-h';
+    h.textContent = 'Cut list' + (cabLast.error ? '' : ', ' + cabLast.method.toLowerCase() + ' bottom');
+    cabResults.appendChild(h);
 
     if (cabLast.error){
       const e = document.createElement('div');
-      e.className = 'cab-warn';
-      e.style.marginBottom = '0';
+      e.className = 'cab-quiet';
       e.textContent = cabLast.error;
       cabResults.appendChild(e);
       return;
     }
 
-    const h = document.createElement('div');
-    h.className = 'cab-h';
-    h.textContent = 'Cut list — ' + cabLast.method.toLowerCase() + ' bottom';
-    cabResults.appendChild(h);
-
-    const wrap = document.createElement('div');
-    wrap.className = 'table-wrap';
-    const table = document.createElement('table');
-    table.className = 'cutlist';
-
-    const thead = document.createElement('thead');
-    const htr = document.createElement('tr');
-    ['Part', 'Qty', 'Cut at', 'Set by'].forEach(function(t){
-      const th = document.createElement('th');
-      th.textContent = t;
-      htr.appendChild(th);
-    });
-    thead.appendChild(htr);
-    table.appendChild(thead);
-
-    const tbody = document.createElement('tbody');
+    const add = function(parent, tag, cls, text){
+      const el = document.createElement(tag);
+      if (cls) el.className = cls;
+      el.textContent = text;
+      parent.appendChild(el);
+      return el;
+    };
     cabLast.parts.forEach(function(p){
-      const tr = document.createElement('tr');
-      if (p.est) tr.className = 'est';
-
-      const c1 = document.createElement('td');
-      c1.className = 'partname';
-      c1.textContent = p.letter + ' — ' + p.name;
-
-      const c2 = document.createElement('td');
-      c2.textContent = String(p.qty);
-
-      const c3 = document.createElement('td');
-      c3.className = 'cutat';
-      c3.textContent = p.cutAt;
-
-      const c4 = document.createElement('td');
-      c4.className = 'setby';
-      c4.textContent = p.setBy;
-
-      tr.appendChild(c1); tr.appendChild(c2); tr.appendChild(c3); tr.appendChild(c4);
-      tbody.appendChild(tr);
+      const row = add(cabResults, 'div', 'part' + (p.est ? ' est' : ''), '');
+      add(row, 'div', 'pl', p.letter);
+      add(add(row, 'div', 'pn', p.name), 'small', '', p.setBy);
+      add(add(row, 'div', 'pc', p.cutAt), 'small', '', '× ' + p.qty);
     });
-    table.appendChild(tbody);
-    wrap.appendChild(table);
-    cabResults.appendChild(wrap);
 
     if (cabLast.bottomMethod === 'dado'){
       const g = document.createElement('div');
@@ -1815,8 +1513,7 @@
 
     if (cabLast.bottomMethod !== 'dado'){
       const est = document.createElement('div');
-      est.className = 'cab-warn';
-      est.style.margin = '12px 0 0 0';
+      est.className = 'cab-est';
       est.textContent = 'The bottom is an ESTIMATE. Measure the glued-up box and confirm before cutting it.';
       cabResults.appendChild(est);
     }
@@ -1862,14 +1559,17 @@
     cabResults.appendChild(btns);
   }
 
-  // Rounding is display-only, so a precision change just recomputes the strings.
-  function cabOnPrecisionChange(){
-    if (cabLast && !cabLast.error){
-      const fresh = cabCompute();
-      if (!fresh.error) cabLast = fresh;
-    }
+  // Recalculates as you type. Rounding is display-only, so a precision change just redraws.
+  function cabUpdate(){
+    refreshSetupWarn();
+    cabLast = cabCompute();
     renderCabResults();
+  }
+  function cabOnPrecisionChange(){
+    cabUpdate();
     updateDepthHint();
+    updateHeightClearNote();
+    updateFrontSetbackNote();
     updateStackSum();
     renderCabHistory();
   }
@@ -2040,6 +1740,9 @@
     const i = item.inputs;
     cabOpenW.value = i.rawOpenW || '';
     cabDepth.value = i.rawDepth || '';
+    document.querySelectorAll('[data-bm]').forEach(function(b){
+      if (b.dataset.bm === (item.bottomMethod || 'surface')) b.click();
+    });
     const target = i.heightMode === 'stack' ? 'stack' : 'single';
     document.querySelectorAll('[data-hmode]').forEach(function(b){
       if (b.dataset.hmode === target) b.click();
@@ -2054,9 +1757,8 @@
         : (i.heights || []).map(String);
       src.forEach(function(v){ addBoxRow(v); });
     }
+    updateStackSum();
     showScreen('cabinet');
-    cabLast = cabCompute();
-    renderCabResults();
   }
 
   document.getElementById('clearCabHistoryBtn').addEventListener('click', function(){
@@ -2073,21 +1775,15 @@
     document.querySelectorAll('[data-screen]').forEach(function(b){
       b.classList.toggle('active', b.dataset.screen === name);
     });
+    closePad();
     if (name === 'cabinet'){
-      refreshSetupWarn();
+      cabUpdate();
       updateDepthHint();
     }
   }
 
   document.querySelectorAll('[data-screen]').forEach(function(btn){
     btn.addEventListener('click', function(){ showScreen(btn.dataset.screen); });
-  });
-
-  document.getElementById('cabCalcBtn').addEventListener('click', function(){
-    cabLast = cabCompute();
-    renderCabResults();
-    refreshSetupWarn();
-    cabResults.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   });
 
   // ---------- Bottom method ----------
@@ -2101,14 +1797,87 @@
       dadoWrap.style.display = cabBottomMethod === 'dado' ? '' : 'none';
       updateBottomMethodNote();
       refreshSetupWarn();
-      if (cabLast){
-        cabLast = cabCompute();
-        renderCabResults();
-      }
+      cabUpdate();
     });
   });
 
   cabFrontThick.addEventListener('input', updateFrontSetbackNote);
+
+  document.getElementById('cabinetScreen').addEventListener('input', cabUpdate);
+
+  // ---------- Number pad ----------
+  // The same keys as the calculator, so a fraction never means hunting for a slash on the iPhone keyboard.
+  // A digit on a box you just tapped replaces what was there; a fraction changes only the fraction.
+  function editDim(text, key, fresh){
+    let rest = text.replace(/["″”]/g, '').trim(), frac = null;
+    const m = rest.match(/(?:^|[\s-]+)(\d+\/\d+)$/);
+    if (m){ frac = m[1]; rest = rest.slice(0, m.index).trim(); }
+    if (!/^\d*(\.\d*)?$/.test(rest)) rest = '';
+    let [whole, dec] = rest.split('.');
+    if (dec === undefined) dec = null;
+    if (key === 'C' || (fresh && /^[\d.]$/.test(key))){ whole = ''; dec = null; frac = null; }
+    if (/^\d$/.test(key)){
+      if (dec !== null) dec += key;
+      else whole = whole === '0' ? key : whole + key;
+    } else if (key === '.'){
+      frac = null;
+      if (dec === null) dec = '';
+    } else if (key.indexOf('/') !== -1){
+      dec = null;
+      frac = key;
+    } else if (key === 'back'){
+      if (frac) frac = null;
+      else if (dec !== null) dec = dec === '' ? null : dec.slice(0, -1);
+      else whole = whole.slice(0, -1);
+    }
+    return (dec !== null ? (whole || '0') + '.' + dec : whole) + (frac ? (whole ? ' ' : '') + frac : '');
+  }
+
+  const padEl = document.getElementById('pad');
+  let padFor = null, padFresh = false;
+  function padHome(el){ return el.closest('.cab-scroll') || el.closest('.settings-body'); }
+  function openPad(el){
+    if (padFor === el) return;
+    closePad(true);
+    padFor = el;
+    padFresh = true;
+    (el.closest('.fi') || el).classList.add('on');
+    document.body.classList.add('typing');
+    padEl.classList.add('show');
+    // Scroll as if the part behind the keys weren't there.
+    padHome(el).style.paddingBottom = padHome(el).style.scrollPaddingBottom = (padEl.offsetHeight + 16) + 'px';
+    (el.closest('.fi') || el.closest('.set-input-wrap')).scrollIntoView({ block: 'nearest' });
+  }
+  function closePad(moving){
+    if (!padFor) return;
+    const el = padFor, home = padHome(el);
+    padFor = null;
+    (el.closest('.fi') || el).classList.remove('on');
+    if (home) home.style.paddingBottom = home.style.scrollPaddingBottom = '';
+    document.body.classList.remove('typing');
+    padEl.classList.remove('show');
+    if (moving !== true) el.blur();
+  }
+  document.addEventListener('focusin', function(e){ if (e.target.classList.contains('cab-in')) openPad(e.target); });
+  document.addEventListener('pointerdown', function(e){
+    if (padFor && !e.target.closest('.pad') && !e.target.closest('.fi') && !e.target.closest('.cab-in')) closePad();
+  });
+  padEl.addEventListener('pointerdown', function(e){ e.preventDefault(); }); // keep the box focused
+  padEl.addEventListener('click', function(e){
+    const b = e.target.closest('[data-pad]');
+    if (!b || !padFor) return;
+    const key = b.dataset.pad;
+    if (key === 'done') return closePad();
+    if (key === 'next'){
+      const all = Array.prototype.filter.call(padHome(padFor).querySelectorAll('.cab-in'), function(x){ return x.offsetParent !== null; });
+      const next = all[all.indexOf(padFor) + 1];
+      if (next){ next.focus(); openPad(next); } else closePad();
+      return;
+    }
+    padFor.value = editDim(padFor.value, key, padFresh);
+    padFresh = false;
+    padFor.dispatchEvent(new Event('input', { bubbles: true }));
+  });
 
   // ---------- Init ----------
   loadCabSettingsIntoForm();
@@ -2118,6 +1887,7 @@
   updateDepthHint();
   updateFrontSetbackNote();
   renderCabHistory();
+  cabUpdate();
 
   render();
   renderHistory();

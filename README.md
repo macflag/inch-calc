@@ -2,10 +2,12 @@
 
 Two woodworking calculators on one page, switched with the tabs in the header.
 
-- **INCH** — a feet/inches fraction calculator: add, subtract and convert
-  measurements in feet, inches and fractions, without decimal round-trips.
-- **CABINET** — a drawer-box cut list calculator. Enter an opening and it
-  returns a lettered cut list (Part / Qty / Cut at / Set by), the plywood area
+- **Inch** — a fraction calculator for feet and inches. Type feet with the **ft** key
+  (8, ft, 5, 1/2) and switch any length between feet and inches with **→ ft** / **→ in**.
+  The fraction keys read like a tape measure: each row is a quarter inch. The tape under
+  the answer marks where it falls.
+- **Cabinet** — a drawer-box cut list calculator. Enter an opening and it
+  returns a lettered cut list as you type (Part / Qty / Cut at / Set by), the plywood area
   and a sheet count.
 
 **Live:** https://macflag.github.io/inch-calc/
