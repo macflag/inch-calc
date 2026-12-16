@@ -102,7 +102,7 @@
   .fracs, .digits{ display:grid; grid-template-columns: repeat(4, 1fr); gap:8px; }
   .fracs{ grid-auto-rows: clamp(34px, 5.5vh, 50px); flex-shrink:0; }
   .digits{ flex:1; min-height:0; grid-auto-rows: 1fr; }
-  .two{ grid-column: span 2; }
+  .tall{ grid-row: span 2; }
   .key{
     border:none; border-radius:14px; padding:0; min-height:0;
     font-size:29px; font-weight:700; color: var(--cream); background: var(--key);
@@ -114,6 +114,7 @@
   .key.k-fn{ background: var(--navy-dark); font-size:20px; }
   .key.k-fn svg{ width:26px; height:26px; }
   .key.k-word{ font-size:21px; }
+  .key.k-ft{ font-size:23px; }
   /* Fractions read like a tape: a row is a quarter inch, and the longer the mark, the brighter the key. */
   .key.f16{ background:#122a44; color:#b9cde2; font-size:21px; }
   .key.f8{ background:#1f4f80; font-size:21px; }
@@ -210,9 +211,23 @@
   .cab-warn ul{ margin:6px 0 0 0; padding-left:18px; }
   .cab-btn-sm{ background: var(--key); border:none; color: var(--cream); border-radius:14px; min-height:48px; font-size:16px; font-weight:700; }
   .cab-btn-sm:active{ background: var(--dodger-blue); }
-  .boxrow{ display:flex; align-items:center; gap:8px; margin-bottom:8px; }
-  .boxrow .fi{ flex:1; }
-  .boxrow-del{ background: var(--key-dim); border:none; color: var(--soft); width:48px; height:48px; border-radius:24px; font-size:16px; flex-shrink:0; }
+
+  .lead{ margin:2px 4px 8px; }
+  .dims{ display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-bottom:8px; }
+  .dim{ flex-direction:column; align-items:flex-start; justify-content:center; gap:0; padding:7px 10px; min-width:0; }
+  .dim .fl{ font-size:14px; color: var(--soft); }
+  .dim .cab-in{ width:100%; text-align:left; padding:0; min-height:30px; }
+  button.fi{ width:100%; color:inherit; font-family:inherit; text-align:left; padding-right:12px; }
+  .tick .box{ width:30px; height:30px; border-radius:9px; border:2px solid var(--display-dim); display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+  .tick .box svg{ width:20px; height:20px; visibility:hidden; }
+  .tick[aria-checked=true] .box{ background: var(--dodger-blue); border-color: var(--dodger-blue); }
+  .tick[aria-checked=true] .box svg{ visibility:visible; }
+  .step{ display:flex; align-items:center; gap:6px; }
+  .step b{ font-size:22px; width:30px; text-align:center; font-variant-numeric:tabular-nums; }
+  .step button{ width:48px; height:44px; border:none; border-radius:12px; background: var(--key); color: var(--cream); font-size:26px; font-weight:700; padding:0; }
+  .step button:active{ background: var(--dodger-blue); }
+  .sheet-map{ width:100%; height:auto; display:block; border-radius:6px; margin:0 0 10px; }
+  .sheet-map text{ font-family:-apple-system, "Segoe UI", sans-serif; font-weight:700; fill:#33260e; text-anchor:middle; }
 
   /* ---------- Cut list ---------- */
   .part{ display:flex; align-items:flex-start; gap:10px; padding:9px 0; border-top:1px solid var(--line); }
@@ -222,18 +237,15 @@
   .part .pn small{ display:block; font-size:13px; color: var(--soft); margin-top:2px; }
   .part .pc{ text-align:right; font-size:19px; font-weight:700; font-variant-numeric: tabular-nums; flex-shrink:0; }
   .part .pc small{ display:block; font-size:14px; font-weight:600; color: var(--soft); }
-  .part.est .pc{ color: var(--est); }
   .cab-quiet{ color: var(--soft); font-size:16px; padding-top:6px; }
   .cab-est{ color: var(--est); font-size:14px; line-height:1.4; margin-top:8px; }
-  .cab-tot{ font-size:15px; line-height:1.6; margin-top:12px; }
-  .cab-tot .k{ color: var(--soft); }
   .row-btns, .cabhist-btns{ display:flex; gap:8px; margin-top:12px; }
   .cab-copy, .cab-save{ flex:1; border:none; border-radius:14px; min-height:48px; font-size:16px; font-weight:700; color: var(--cream); background: var(--key); }
   .cab-save{ background: var(--dodger-blue); }
   .cab-copy:active, .cab-save:active{ filter:brightness(1.3); }
   /* With the pad open there is room for the sizes only. */
   .typing .part{ padding:5px 0; }
-  .typing .part .pn small, .typing .cab-tot, .typing .row-btns{ display:none; }
+  .typing .part .pn small, .typing .cab-est, .typing .wood{ display:none; }
   .typing .part .pc{ display:flex; gap:8px; align-items:baseline; }
   .typing .part .pc small{ width:24px; }
 
@@ -287,65 +299,42 @@
       <button class="key f16" data-frac="13/16" aria-label="13/16"><span class="fr"><sup>13</sup>⁄<sub>16</sub></span></button>
       <button class="key f8" data-frac="7/8" aria-label="7/8"><span class="fr"><sup>7</sup>⁄<sub>8</sub></span></button>
       <button class="key f16" data-frac="15/16" aria-label="15/16"><span class="fr"><sup>15</sup>⁄<sub>16</sub></span></button>
-      <button class="key k-fn" data-action="ce" aria-label="Clear this number">C</button>
+      <button class="key k-fn k-ft" data-action="feet" aria-label="feet">ft</button>
     </div>
     <div class="digits">
-      <button class="key k-fn" data-action="ac" aria-label="Clear everything">AC</button>
-      <button class="key k-fn" data-action="back" aria-label="Backspace"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 4H8l-7 8 7 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z"/><path d="M18 9l-6 6M12 9l6 6"/></svg></button>
-      <button class="key k-fn" data-action="feet" aria-label="feet">ft</button>
-      <button class="key k-op" data-op="÷">÷</button>
+      <button class="key k-op" data-op="÷">÷</button><button class="key k-op" data-op="×">×</button><button class="key k-op" data-op="−">−</button><button class="key k-op" data-op="+">+</button>
       <button class="key" data-num="1">1</button><button class="key" data-num="2">2</button><button class="key" data-num="3">3</button>
-      <button class="key k-op" data-op="×">×</button>
+      <button class="key k-fn tall" data-action="back" aria-label="Backspace"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 4H8l-7 8 7 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z"/><path d="M18 9l-6 6M12 9l6 6"/></svg></button>
       <button class="key" data-num="4">4</button><button class="key" data-num="5">5</button><button class="key" data-num="6">6</button>
-      <button class="key k-op" data-op="−">−</button>
       <button class="key" data-num="7">7</button><button class="key" data-num="8">8</button><button class="key" data-num="9">9</button>
-      <button class="key k-op" data-op="+">+</button>
-      <button class="key two" data-num="0">0</button>
-      <button class="key" data-action="dot">.</button>
-      <button class="key k-eq" data-action="eq">=</button>
+      <button class="key k-eq tall" data-action="eq">=</button>
+      <button class="key k-fn" data-action="ac" aria-label="Clear everything">AC</button><button class="key" data-num="0">0</button><button class="key" data-action="dot">.</button>
     </div>
   </div>
   </div>
 
   <div class="screen" id="cabinetScreen">
     <div class="cab-scroll">
-      <div class="cab-warn" id="cabSetupWarn" style="display:none"></div>
-
+      <div class="cab-h lead">Overall space</div>
+      <div class="dims">
+        <label class="fi dim"><span class="fl">Width</span><input class="cab-in" id="cabW" type="text" inputmode="none" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="0"></label>
+        <label class="fi dim"><span class="fl">Height</span><input class="cab-in" id="cabH" type="text" inputmode="none" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="0"></label>
+        <label class="fi dim"><span class="fl">Depth</span><input class="cab-in" id="cabD" type="text" inputmode="none" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="0"></label>
+      </div>
       <div class="stack8">
-        <label class="fi"><span class="fl">Opening width</span><input class="cab-in" id="cabOpenW" type="text" inputmode="none" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="e.g. 19 5/16"></label>
-        <div id="singleWrap"><label class="fi"><span class="fl">Opening height</span><input class="cab-in" id="cabOpenH" type="text" inputmode="none" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="e.g. 6"></label></div>
-        <div id="stackWrap" style="display:none">
-          <div id="boxRows"></div>
-          <div class="stack8" style="margin-bottom:0">
-            <button class="cab-btn-sm" id="addBoxRow">Add box</button>
-            <label class="fi"><span class="fl">Total opening height<small>Only checks the stack</small></span><input class="cab-in" id="cabOpenHTotal" type="text" inputmode="none" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="optional"></label>
-            <div class="cab-note" id="stackSum"></div>
-          </div>
-        </div>
-        <label class="fi"><span class="fl">Depth<small id="depthHint"></small></span><input class="cab-in" id="cabDepth" type="text" inputmode="none" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="slide length"></label>
+        <button class="fi tick" id="cabFloor" role="switch" aria-checked="false"><span class="fl">Floor mounted<small id="floorHint"></small></span><span class="box" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></button>
+        <div class="fi"><span class="fl">Drawers</span><span class="step"><button data-drawers="-1" aria-label="One less drawer">−</button><b id="drawerCount">3</b><button data-drawers="1" aria-label="One more drawer">+</button></span></div>
+        <div class="seg" id="heightPills"><button class="seg-btn active" data-own="0">Equal fronts</button><button class="seg-btn" data-own="1">Set heights</button></div>
+        <div class="stack8" id="frontRows" style="margin:0"></div>
       </div>
 
-      <div class="cab-section" id="cabResults"></div>
+      <div id="cabResults"></div>
 
-      <div class="cab-h" style="margin:0 4px 8px">How the box is built</div>
+      <div class="cab-h lead">How it is built</div>
       <div class="stack8">
-        <div class="seg">
-          <button class="seg-btn active" data-bm="surface">Surface-mount</button>
-          <button class="seg-btn" data-bm="dado">Dado (captured)</button>
-        </div>
-        <div class="seg">
-          <button class="seg-btn active" data-hmode="single">Single box</button>
-          <button class="seg-btn" data-hmode="stack">Stacked boxes</button>
-        </div>
-        <div class="cab-note" id="bmNote"></div>
-        <div id="dadoWrap" style="display:none"><div class="stack8" style="margin-bottom:0">
-          <label class="fi"><span class="fl">Groove depth<small>Alm Fab 2.4: 1/4"</small></span><input class="cab-in" id="cabDadoDepth" type="text" inputmode="none" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="not set"></label>
-          <label class="fi"><span class="fl">Groove setback<small>From the bottom edge</small></span><input class="cab-in" id="cabDadoSetback" type="text" inputmode="none" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="not set"></label>
-        </div></div>
-        <label class="fi"><span class="fl">Bottom trim allowance<small>Off each dimension</small></span><input class="cab-in" id="cabTrim" type="text" inputmode="none" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="none"></label>
-        <div class="cab-note" id="heightClearNote"></div>
-        <label class="fi"><span class="fl">Inset front thickness<small>Optional</small></span><input class="cab-in" id="cabFrontThick" type="text" inputmode="none" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="e.g. 3/4"></label>
-        <div class="cab-note" id="frontSetbackNote"></div>
+        <label class="fi"><span class="fl">Gap each side<small>Between the cabinet and the space</small></span><input class="cab-in" id="cabGap" type="text" inputmode="none" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="0"></label>
+        <label class="fi" id="slideRow"><span class="fl">Slide length<small>Blank uses the longest that fits</small></span><input class="cab-in" id="cabSlide" type="text" inputmode="none" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="longest"></label>
+        <div class="cab-note" id="cabStock"></div>
       </div>
     </div>
   </div>
@@ -370,10 +359,12 @@
       <button class="key k-fn" data-pad="C" aria-label="Clear this number">C</button>
     </div>
     <div class="digits">
-      <button class="key" data-pad="1">1</button><button class="key" data-pad="2">2</button><button class="key" data-pad="3">3</button><button class="key k-fn" data-pad="back" aria-label="Backspace"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 4H8l-7 8 7 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z"/><path d="M18 9l-6 6M12 9l6 6"/></svg></button>
-      <button class="key" data-pad="4">4</button><button class="key" data-pad="5">5</button><button class="key" data-pad="6">6</button><button class="key" data-pad=".">.</button>
-      <button class="key" data-pad="7">7</button><button class="key" data-pad="8">8</button><button class="key" data-pad="9">9</button><button class="key k-fn" data-pad="done">Done</button>
-      <button class="key two" data-pad="0">0</button><button class="key k-op k-word two" data-pad="next">Next</button>
+      <button class="key" data-pad="1">1</button><button class="key" data-pad="2">2</button><button class="key" data-pad="3">3</button>
+      <button class="key k-fn tall" data-pad="back" aria-label="Backspace"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 4H8l-7 8 7 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z"/><path d="M18 9l-6 6M12 9l6 6"/></svg></button>
+      <button class="key" data-pad="4">4</button><button class="key" data-pad="5">5</button><button class="key" data-pad="6">6</button>
+      <button class="key" data-pad="7">7</button><button class="key" data-pad="8">8</button><button class="key" data-pad="9">9</button>
+      <button class="key k-op k-word tall" data-pad="next">Next</button>
+      <button class="key k-fn" data-pad="done">Done</button><button class="key" data-pad="0">0</button><button class="key" data-pad=".">.</button>
     </div>
   </div>
 
@@ -407,70 +398,42 @@
         </select>
       </div>
 
-      <div class="cab-set-head">Cabinet Calculator</div>
-
+      <div class="cab-set-head">Cabinet</div>
       <div class="settings-row stack">
-        <div class="settings-label">Plywood thickness</div>
-        <div class="settings-sub">Measured/actual thickness, not nominal &mdash; caliper the sheet you are cutting.</div>
-        <div class="set-input-wrap">
-          <input class="cab-in" id="setPlyThick" type="text" inputmode="none" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="not set">
-          <select class="precision" id="setPlyUnit">
-            <option value="in">in</option>
-            <option value="mm">mm</option>
-          </select>
-        </div>
+        <div class="settings-label">3/4" plywood thickness</div>
+        <div class="settings-sub">0.699" is import birch UV-2 as measured. Caliper each new sheet.</div>
+        <div class="set-input-wrap"><input class="cab-in" id="set_ply" type="text" inputmode="none" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="not set"><select class="precision" id="set_plyUnit"><option value="in">in</option><option value="mm">mm</option></select></div>
       </div>
-
       <div class="settings-row stack">
-        <div class="settings-label">Bottom panel thickness</div>
-        <div class="settings-sub">Measured. Sets the dado groove width; 1/4" ply is usually thinner than nominal.</div>
-        <div class="set-input-wrap">
-          <input class="cab-in" id="setBottomThick" type="text" inputmode="none" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="not set">
-          <select class="precision" id="setBottomUnit">
-            <option value="in">in</option>
-            <option value="mm">mm</option>
-          </select>
-        </div>
+        <div class="settings-label">Back thickness</div>
+        <div class="settings-sub">0.1865" is 5.2 mm birch as measured.</div>
+        <div class="set-input-wrap"><input class="cab-in" id="set_back" type="text" inputmode="none" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="not set"><select class="precision" id="set_backUnit"><option value="in">in</option><option value="mm">mm</option></select></div>
       </div>
-
       <div class="settings-row stack">
-        <div class="settings-label">Drawer slide length</div>
-        <div class="settings-sub">Inches. Used as the default box depth.</div>
-        <div class="set-input-wrap">
-          <input class="cab-in" id="setSlideLen" type="text" inputmode="none" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="not set">
-        </div>
+        <div class="settings-label">Drawer bottom thickness</div>
+        <div class="settings-sub">12 mm is the label, not a measurement. Caliper yours: it sets the groove width.</div>
+        <div class="set-input-wrap"><input class="cab-in" id="set_bottom" type="text" inputmode="none" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="not set"><select class="precision" id="set_bottomUnit"><option value="in">in</option><option value="mm">mm</option></select></div>
       </div>
-
       <div class="settings-row stack">
-        <div class="settings-label">Slide clearance per side</div>
-        <div class="settings-sub">Inches. Taken off each side of the opening width. Measure it off the slides &mdash; do not assume.</div>
-        <div class="set-input-wrap">
-          <input class="cab-in" id="setSlideClear" type="text" inputmode="none" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="not set">
-        </div>
+        <div class="settings-label">Toe kick height</div>
+        <div class="settings-sub">Inches. 6 3/4" is the miter station as built; the Lincoln Street plan draws 3".</div>
+        <div class="set-input-wrap"><input class="cab-in" id="set_toeKick" type="text" inputmode="none" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="not set"></div>
       </div>
-
       <div class="settings-row stack">
-        <div class="settings-label">Box height clearance per side</div>
-        <div class="settings-sub">Inches, taken off the opening top and bottom. Slide makers want 1/8" minimum each side.</div>
-        <div class="set-input-wrap">
-          <input class="cab-in" id="setHeightClear" type="text" inputmode="none" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="not set">
-        </div>
+        <div class="settings-label">Drawer slide thickness</div>
+        <div class="settings-sub">Inches, one side.</div>
+        <div class="set-input-wrap"><input class="cab-in" id="set_slideClear" type="text" inputmode="none" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="not set"></div>
       </div>
-
+      <div class="settings-row stack">
+        <div class="settings-label">Drawer groove depth</div>
+        <div class="settings-sub">Inches.</div>
+        <div class="set-input-wrap"><input class="cab-in" id="set_groove" type="text" inputmode="none" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="not set"></div>
+      </div>
       <div class="settings-row stack">
         <div class="settings-label">Sheet size</div>
-        <div class="settings-sub">Width &times; height of the sheet you buy. Used only for the sheet count.</div>
-        <div class="set-input-wrap">
-          <input class="cab-in" id="setSheetW" type="text" inputmode="none" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="width">
-          <span class="set-x">&times;</span>
-          <input class="cab-in" id="setSheetH" type="text" inputmode="none" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="height">
-          <select class="precision" id="setSheetUnit">
-            <option value="in">in</option>
-            <option value="mm">mm</option>
-          </select>
-        </div>
+        <div class="settings-sub">Inches, width &times; length.</div>
+        <div class="set-input-wrap"><input class="cab-in" id="set_sheetW" type="text" inputmode="none" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="width"><span class="set-x">&times;</span><input class="cab-in" id="set_sheetH" type="text" inputmode="none" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="length"></div>
       </div>
-
       <button class="danger-btn" id="clearHistoryBtn">Clear Inch History</button>
       <button class="danger-btn" id="clearCabHistoryBtn">Clear Cabinet History</button>
     </div>
@@ -750,12 +713,6 @@
     curFraction = num !== 0 ? (num + '/' + den) : null;
   }
 
-  function pressClearEntry(){
-    resetEntry();
-    justEvaluated = false;
-    render();
-  }
-
   function pressAllClear(){
     tokens = [];
     pendingOp = null;
@@ -834,7 +791,6 @@
   unitBtn.addEventListener('click', pressUnit);
   document.querySelector('[data-action="back"]').addEventListener('click', pressBack);
   document.querySelector('[data-action="ac"]').addEventListener('click', pressAllClear);
-  document.querySelector('[data-action="ce"]').addEventListener('click', pressClearEntry);
   document.querySelector('[data-action="eq"]').addEventListener('click', pressEquals);
 
   // ---------- History sheet ----------
@@ -939,33 +895,38 @@
   });
 
   // ==================================================================
-  //  Cabinet Calculator
-  //  Method: Alm Fab "How to Make Drawers" ch. 2 (side-mount + pocket
-  //  holes). Clearance/height/depth rules cross-checked against the
-  //  Pine and Poplar Doors + Drawers guide.
+  //  Cabinet
+  //  Starts from the overall space and works down: box, toe kick, face
+  //  frame, drawers, then the wood to buy. Built like the Lincoln Street
+  //  miter station: plywood box with the back nailed on, a 1 1/2" hardwood
+  //  face frame flush with the outside, and fronts set inside the frame.
   // ==================================================================
-  const CAB_SET_KEY  = 'cabinetcalc_settings_v1';
+  const CAB_SET_KEY  = 'cabinetcalc_settings_v2';
   const CAB_HIST_KEY = 'cabinetcalc_history_v1';
 
   const CAB_DEFAULTS = {
-    plyThick: '', plyUnit: 'in',
-    bottomThick: '', bottomUnit: 'in',
-    slideLen: '',
-    slideClear: '',
-    heightClear: '',
-    sheetW: '', sheetH: '', sheetUnit: 'in',
-    trim: '1/16',
-    dadoDepth: '1/4',
-    dadoSetback: '1/4'
+    ply: '0.699', plyUnit: 'in',
+    back: '0.1865', backUnit: 'in',
+    bottom: '12', bottomUnit: 'mm',
+    toeKick: '6 3/4', gap: '1/8', slideClear: '1/2', groove: '1/4',
+    sheetW: '48', sheetH: '96'
   };
 
-  let cabSettings = Object.assign({}, CAB_DEFAULTS,
-    JSON.parse(localStorage.getItem(CAB_SET_KEY) || '{}'));
-  let cabHistory = JSON.parse(localStorage.getItem(CAB_HIST_KEY) || '[]');
+  // Fixed by the plan
+  const FRAME_W = 1.5, FRAME_T = 0.75;  // face frame
+  const REVEAL = 1 / 8;                 // gap around an inset front
+  const STRETCHER_W = 3, BRACKET_W = 2, SPACER_W = 2;
+  const TOE_SETBACK = 4;                // 20" toe kick under a 24" box
+  const FRONT_TO_BOX = 1;               // a 4 1/2" front gets a 3 1/2" box
+  const GROOVE_UP = 0.5;                // groove above the bottom edge
+  // For laying parts out on sheets
+  const SAW_CUT = 1 / 8, SHEET_EDGE = 1 / 4;
 
+  let cabSettings = Object.assign({}, CAB_DEFAULTS, JSON.parse(localStorage.getItem(CAB_SET_KEY) || '{}'));
+  let cabHistory = JSON.parse(localStorage.getItem(CAB_HIST_KEY) || '[]');
   let cabScreen = 'calc';
-  let cabHeightMode = 'single';
-  let cabBottomMethod = 'surface';
+  let cabFloor = false, cabDrawers = 3, cabOwn = false, cabFronts = [];
+  let cabSlide = '';
   let cabLast = null;
 
   // ---------- Parsing ----------
@@ -1008,19 +969,11 @@
     return Number(v.toFixed(dp === undefined ? 2 : dp)).toString();
   }
 
-  // ⚠ Alm Fab §2.3: "there isn't much forgiveness in them... I like to err on
-  // the side of a wider gap rather than tighter." So any part that has to FIT
-  // INSIDE something rounds DOWN to the precision step, never to nearest.
-  // Rounding to nearest would have made the drawer bank's part B 16 7/8"
-  // instead of the 16 13/16" that was actually cut.
-  function floorTo(value, denom){
-    return Math.floor(value * denom) / denom;
-  }
-  function formatInchesDown(value){
-    return formatInches(floorTo(value, precision));
-  }
+  // Anything that has to fit inside something rounds DOWN. A box part rounds to nearest.
+  function floorTo(value, denom){ return Math.floor(value * denom + 1e-6) / denom; }
+  function nearTo(value, denom){ return Math.round(value * denom) / denom; }
 
-  // Part letters: A, B, C ... skipping I.
+  // Part letters: A, B, C ... skipping I, which reads as a 1.
   const CAB_LETTERS = 'ABCDEFGHJKLMNOPQRSTUVWXYZ';
   function partLetter(i){
     const n = CAB_LETTERS.length;
@@ -1028,611 +981,325 @@
     return CAB_LETTERS.charAt(Math.floor(i / n) - 1) + CAB_LETTERS.charAt(i % n);
   }
 
-  // ---------- Element refs ----------
-  const cabSetupWarn = document.getElementById('cabSetupWarn');
-  const cabOpenW     = document.getElementById('cabOpenW');
-  const cabOpenH     = document.getElementById('cabOpenH');
-  const cabOpenHTot  = document.getElementById('cabOpenHTotal');
-  const cabDepth     = document.getElementById('cabDepth');
-  const cabTrim      = document.getElementById('cabTrim');
-  const cabDadoDepth = document.getElementById('cabDadoDepth');
-  const cabDadoSet   = document.getElementById('cabDadoSetback');
-  const dadoWrap     = document.getElementById('dadoWrap');
-  const bmNote       = document.getElementById('bmNote');
-  const singleWrap   = document.getElementById('singleWrap');
-  const stackWrap    = document.getElementById('stackWrap');
-  const boxRows      = document.getElementById('boxRows');
-  const stackSum     = document.getElementById('stackSum');
-  const depthHint    = document.getElementById('depthHint');
-  const heightClearNote = document.getElementById('heightClearNote');
-  const cabFrontThick = document.getElementById('cabFrontThick');
-  const frontSetbackNote = document.getElementById('frontSetbackNote');
-  const cabResults   = document.getElementById('cabResults');
-  const cabHistoryList = document.getElementById('cabHistoryList');
-
-  const setFields = {
-    plyThick:    document.getElementById('setPlyThick'),
-    plyUnit:     document.getElementById('setPlyUnit'),
-    bottomThick: document.getElementById('setBottomThick'),
-    bottomUnit:  document.getElementById('setBottomUnit'),
-    slideLen:    document.getElementById('setSlideLen'),
-    slideClear:  document.getElementById('setSlideClear'),
-    heightClear: document.getElementById('setHeightClear'),
-    sheetW:      document.getElementById('setSheetW'),
-    sheetH:      document.getElementById('setSheetH'),
-    sheetUnit:   document.getElementById('setSheetUnit')
-  };
-
-  // ---------- Settings persistence ----------
-  function saveCabSettings(){
-    localStorage.setItem(CAB_SET_KEY, JSON.stringify(cabSettings));
+  function andList(words){
+    return words.length < 2 ? words.join('') : words.slice(0, -1).join(', ') + ' and ' + words[words.length - 1];
   }
-
-  function loadCabSettingsIntoForm(){
-    Object.keys(setFields).forEach(function(k){
-      if (setFields[k]) setFields[k].value = cabSettings[k] || CAB_DEFAULTS[k];
-    });
-    cabTrim.value = cabSettings.trim;
-    cabDadoDepth.value = cabSettings.dadoDepth;
-    cabDadoSet.value = cabSettings.dadoSetback;
-  }
-
-  Object.keys(setFields).forEach(function(k){
-    const el = setFields[k];
-    if (!el) return;
-    const ev = el.tagName === 'SELECT' ? 'change' : 'input';
-    el.addEventListener(ev, function(){
-      cabSettings[k] = el.value.trim();
-      saveCabSettings();
-      refreshSetupWarn();
-      updateDepthHint();
-      updateHeightClearNote();
-      cabUpdate();
-    });
-  });
-
-  [['trim', cabTrim], ['dadoDepth', cabDadoDepth], ['dadoSetback', cabDadoSet]]
-    .forEach(function(pair){
-      pair[1].addEventListener('input', function(){
-        cabSettings[pair[0]] = pair[1].value.trim();
-        saveCabSettings();
-      });
-    });
-
-  // ---------- Setup gate ----------
-  function missingSettings(){
-    const miss = [];
-    if (!isFinite(settingInches(cabSettings.plyThick, cabSettings.plyUnit)))
-      miss.push('Plywood thickness (measured, not nominal)');
-    if (!isFinite(parseDim(cabSettings.slideClear)))
-      miss.push('Drawer slide clearance per side');
-    if (!isFinite(parseDim(cabSettings.slideLen)) && !isFinite(parseDim(cabDepth.value)))
-      miss.push('Drawer slide length (or type a depth on this screen)');
-    if (cabBottomMethod === 'dado'
-        && !isFinite(settingInches(cabSettings.bottomThick, cabSettings.bottomUnit)))
-      miss.push('Bottom panel thickness — it is the groove width, and must be measured');
-    return miss;
-  }
-
-  function refreshSetupWarn(){
-    const miss = missingSettings();
-    cabSetupWarn.innerHTML = '';
-    if (miss.length === 0){ cabSetupWarn.style.display = 'none'; return; }
-    cabSetupWarn.style.display = 'block';
-    const head = document.createElement('div');
-    head.textContent = 'Fill these in under Settings before trusting any result:';
-    const ul = document.createElement('ul');
-    miss.forEach(function(m){
-      const li = document.createElement('li');
-      li.textContent = m;
-      ul.appendChild(li);
-    });
-    cabSetupWarn.appendChild(head);
-    cabSetupWarn.appendChild(ul);
-  }
-
-  function updateDepthHint(){
-    const sl = parseDim(cabSettings.slideLen);
-    depthHint.textContent = isFinite(sl)
-      ? 'Blank uses the slide, ' + formatInches(sl)
-      : 'No slide length saved';
-  }
-
-  function updateHeightClearNote(){
-    const hc = parseDim(cabSettings.heightClear);
-    heightClearNote.textContent = isFinite(hc)
-      ? 'Box height = opening − ' + formatInches(hc) + ' per side (from Settings).'
-      : 'No box height clearance saved — box height will equal the opening exactly. Slide makers want at least 1/8" per side.';
-  }
-
-  // Inset front setback = drawer front thickness + 1/8". Flat 1/8" is the
-  // overlay figure; inset adds the front's own thickness because the slide
-  // has to sit that much further back for the front to land flush in the
-  // opening instead of proud of it. Orthogonal to the cut list — a front
-  // thickness here changes nothing about the box parts above.
-  function updateFrontSetbackNote(){
-    const raw = cabFrontThick.value.trim();
-    if (!raw){
-      frontSetbackNote.textContent = "Doesn't feed the cut list — it only sets how far back the slide sits from the frame face for an inset front. Leave blank for overlay fronts (setback is a flat 1/8\" either way).";
-      return;
-    }
-    const ft = parseDim(raw);
-    if (!isFinite(ft)){
-      frontSetbackNote.textContent = "Can't read that thickness.";
-      return;
-    }
-    const setback = ft + 0.125;
-    frontSetbackNote.innerHTML = 'Slide setback from the frame face: <b>' + formatInches(setback)
-      + '</b> (front ' + formatInches(ft) + ' + 1/8"). Mount the slide that far back — spacer blocks under the box, per Pine and Poplar&rsquo;s Method 2, are the easiest way to hold it there consistently on both sides.';
-  }
-
-  function updateBottomMethodNote(){
-    bmNote.innerHTML = cabBottomMethod === 'dado'
-      ? 'Bottom held in a groove (Alm Fab 2.4). The groove is as wide as the bottom panel you measured in Settings.'
-      : 'Bottom cut to the full box footprint and fixed to the underside, like the drawer bank.';
-  }
-
-  // ---------- Stacked box height rows ----------
-  function addBoxRow(value){
-    const row = document.createElement('div');
-    row.className = 'boxrow';
-
-    const line = document.createElement('label');
-    line.className = 'fi';
-    const tag = document.createElement('span');
-    tag.className = 'fl boxrow-tag';
-    tag.innerHTML = '<span></span><small>Final box height</small>';
-
-    const inp = document.createElement('input');
-    inp.className = 'cab-in boxheight';
-    inp.type = 'text';
-    inp.inputMode = 'none';
-    inp.autocomplete = 'off';
-    inp.spellcheck = false;
-    inp.placeholder = 'height';
-    if (value !== undefined) inp.value = value;
-    inp.addEventListener('input', updateStackSum);
-
-    const del = document.createElement('button');
-    del.className = 'boxrow-del';
-    del.textContent = '✕';
-    del.addEventListener('click', function(){
-      closePad();
-      row.remove();
-      renumberBoxRows();
-      updateStackSum();
-      cabUpdate();
-    });
-
-    del.setAttribute('aria-label', 'Remove this box');
-    line.appendChild(tag);
-    line.appendChild(inp);
-    row.appendChild(line);
-    row.appendChild(del);
-    boxRows.appendChild(row);
-    renumberBoxRows();
-    updateStackSum();
-  }
-
-  function renumberBoxRows(){
-    Array.prototype.forEach.call(boxRows.querySelectorAll('.boxrow'), function(r, i){
-      r.querySelector('.boxrow-tag span').textContent = 'Box ' + (i + 1);
-    });
-  }
-
-  function boxHeightValues(){
-    return Array.prototype.map.call(
-      boxRows.querySelectorAll('.boxheight'),
-      function(el){ return el.value.trim(); });
-  }
-
-  function updateStackSum(){
-    const vals = boxHeightValues().filter(function(v){ return v !== ''; });
-    if (vals.length === 0){ stackSum.textContent = ''; return; }
-    let sum = 0, bad = false;
-    vals.forEach(function(v){
-      const n = parseDim(v);
-      if (isFinite(n)) sum += n; else bad = true;
-    });
-    if (bad){ stackSum.textContent = 'One of the box heights cannot be read.'; return; }
-    let txt = 'Box heights total ' + formatInches(sum) + '.';
-    const tot = parseDim(cabOpenHTot.value);
-    if (isFinite(tot)){
-      const diff = tot - sum;
-      if (Math.abs(diff) < 1/64){
-        txt += ' Matches the opening exactly.';
-      } else if (diff > 0){
-        txt += ' Opening is ' + formatInches(tot) + ', so ' + formatInches(diff) + ' is left over.';
-      } else {
-        txt += ' Opening is ' + formatInches(tot) + ', so the stack is over by ' + formatInches(-diff) + '.';
-      }
-    }
-    stackSum.textContent = txt;
-  }
-
-  document.getElementById('addBoxRow').addEventListener('click', function(){ addBoxRow(); });
-  cabOpenHTot.addEventListener('input', updateStackSum);
-
-  document.querySelectorAll('[data-hmode]').forEach(function(btn){
-    btn.addEventListener('click', function(){
-      cabHeightMode = btn.dataset.hmode;
-      document.querySelectorAll('[data-hmode]').forEach(function(b){
-        b.classList.toggle('active', b === btn);
-      });
-      singleWrap.style.display = cabHeightMode === 'single' ? '' : 'none';
-      stackWrap.style.display  = cabHeightMode === 'stack'  ? '' : 'none';
-      if (cabHeightMode === 'stack' && boxRows.children.length === 0){
-        addBoxRow();
-        addBoxRow();
-      }
-      closePad();
-      cabUpdate();
-    });
-  });
 
   // ---------- The maths ----------
-  // Surface-mount and dado both follow Alm Fab ch. 2 for the four walls; only
-  // the bottom differs. Parts that must fit inside something are floored to the
-  // precision step, never rounded to nearest (§2.3, err toward a wider gap).
-  function cabCompute(){
-    const miss = missingSettings();
-    if (miss.length) return { error: 'Still missing: ' + miss.join('; ') + '.' };
+  // q: what is typed on the screen. s: settings. Everything else follows from them.
+  function cabCompute(q, s, precision){
+    const t = settingInches(s.ply, s.plyUnit), back = settingInches(s.back, s.backUnit), bot = settingInches(s.bottom, s.bottomUnit);
+    const toe = q.floor ? parseDim(s.toeKick) : 0;
+    const gap = parseDim(s.gap), clear = parseDim(s.slideClear), groove = parseDim(s.groove);
+    const sheetW = parseDim(s.sheetW), sheetL = parseDim(s.sheetH);
+    const unset = [['plywood thickness', t], ['back thickness', back], ['drawer bottom thickness', bot], ['toe kick height', toe], ['gap each side', gap],
+      ['slide thickness', clear], ['groove depth', groove], ['sheet width', sheetW], ['sheet length', sheetL]].filter(function(x){ return !isFinite(x[1]); });
+    if (unset.length) return { error: 'Still missing: ' + andList(unset.map(function(x){ return x[0]; })) + '.' };
 
-    const thickness = settingInches(cabSettings.plyThick, cabSettings.plyUnit);
-    const clearance = parseDim(cabSettings.slideClear);
-    const slideLen  = parseDim(cabSettings.slideLen);
-    const bottomThick = settingInches(cabSettings.bottomThick, cabSettings.bottomUnit);
+    const W = parseDim(q.w), H = parseDim(q.h), D = parseDim(q.d);
+    const need = [['width', W], ['height', H], ['depth', D]].filter(function(x){ return !(x[1] > 0); });
+    if (need.length) return { error: 'Enter the ' + andList(need.map(function(x){ return x[0]; })) + '.' };
 
-    const openW = parseDim(cabOpenW.value);
-    if (!isFinite(openW)) return { error: 'Enter an opening width.' };
+    const down = function(v){ return floorTo(v, precision); }, near = function(v){ return nearTo(v, precision); };
+    const boxW = W - 2 * gap, boxH = H - toe, boxD = D - FRAME_T;
+    const inW = boxW - 2 * t, inD = boxD - back;
+    const openW = boxW - 2 * FRAME_W, openH = boxH - 2 * FRAME_W;
+    const toeD = boxD - TOE_SETBACK - 2 * t;
+    if (openW <= 0) return { error: 'Too narrow for a face frame.' };
+    if (openH <= 0) return { error: 'Too short for a face frame.' };
+    if (inD < STRETCHER_W) return { error: 'Too shallow for a cabinet.' };
+    if (q.floor && toeD <= 0) return { error: 'Too shallow for a toe kick.' };
 
-    const depthOverride = parseDim(cabDepth.value);
-    const depth = isFinite(depthOverride) ? depthOverride : slideLen;
-    if (!isFinite(depth)) return { error: 'Enter a depth, or save a slide length in Settings.' };
-
-    let trim = parseDim(cabSettings.trim);
-    if (!isFinite(trim)) trim = 0;
-
-    let heightClear = parseDim(cabSettings.heightClear);
-    const heightClearSet = isFinite(heightClear);
-    if (!heightClearSet) heightClear = 0;
-
-    const dadoDepth = parseDim(cabSettings.dadoDepth);
-    const dadoSetback = parseDim(cabSettings.dadoSetback);
-    if (cabBottomMethod === 'dado'){
-      if (!isFinite(dadoDepth))   return { error: 'Enter a groove depth.' };
-      if (!isFinite(dadoSetback)) return { error: 'Enter a groove setback.' };
-    }
-
-    let heights = [];
-    let openH = NaN;
-    if (cabHeightMode === 'single'){
-      openH = parseDim(cabOpenH.value);
-      if (!isFinite(openH)) return { error: 'Enter an opening height.' };
-      const bh = openH - (2 * heightClear);
-      if (bh <= 0) return { error: 'Opening height minus the height clearances is zero or negative.' };
-      heights = [floorTo(bh, precision)];
-    } else {
-      const raw = boxHeightValues().filter(function(v){ return v !== ''; });
-      if (raw.length === 0) return { error: 'Add at least one box height.' };
-      for (let i = 0; i < raw.length; i++){
-        const n = parseDim(raw[i]);
-        if (!isFinite(n)) return { error: 'Box height "' + raw[i] + '" cannot be read.' };
-        heights.push(n);
-      }
-      openH = parseDim(cabOpenHTot.value);
-    }
-
-    // Alm Fab §2.3 — the four walls
-    const boxW    = openW - (2 * clearance);
-    const fbLen   = floorTo(boxW - (2 * thickness), precision);
-    const sideLen = depth;
-
-    if (boxW <= 0)  return { error: 'Opening width minus the two clearances is zero or negative.' };
-    if (fbLen <= 0) return { error: 'Box width minus two plywood thicknesses is zero or negative.' };
-
-    // The bottom
-    let botW, botD, botSetBy, botName;
-    if (cabBottomMethod === 'dado'){
-      // Alm Fab §2.5
-      botW = floorTo(fbLen + (2 * dadoDepth) - trim, precision);
-      botD = floorTo(sideLen - (2 * thickness) + (2 * dadoDepth) - trim, precision);
-      botName = 'Bottom (captured)';
-      botSetBy = 'front/back + 2 × groove depth; side − 2 × thickness + 2 × groove depth, less '
-        + formatInches(trim) + ' — cut a hair small';
-    } else {
-      botW = floorTo(boxW - trim, precision);
-      botD = floorTo(sideLen - trim, precision);
-      botName = 'Bottom (surface-mount)';
-      botSetBy = 'ESTIMATE — full box footprint less ' + formatInches(trim)
-        + ' trim; confirm on the glued box';
-    }
-
-    const parts = [];
-    const multi = heights.length > 1;
+    const groups = [], checks = [];
     let li = 0;
+    const group = function(title, note){ groups.push({ title: title, note: note || '', parts: [] }); };
+    const add = function(name, qty, len, wid, stock, setBy, turn){
+      groups[groups.length - 1].parts.push({ letter: partLetter(li++), name: name, qty: qty, len: len, wid: wid, stock: stock, turn: !!turn, setBy: setBy,
+        cutAt: formatInches(len) + ' × ' + formatInches(wid) });
+    };
 
-    heights.forEach(function(h, bi){
-      const pre = multi ? ('Box ' + (bi + 1) + ' — ') : '';
-      parts.push({
-        letter: partLetter(li++), name: pre + 'Sides', qty: 2,
-        w: sideLen, hgt: h, stock: 'box',
-        cutAt: formatInches(sideLen) + ' × ' + formatInches(h),
-        setBy: 'FIXED — slide length (depth) × box height',
-        est: false
-      });
-      parts.push({
-        letter: partLetter(li++), name: pre + 'Front & back', qty: 2,
-        w: fbLen, hgt: h, stock: 'box',
-        cutAt: formatInches(fbLen) + ' × ' + formatInches(h),
-        setBy: 'opening width − clearances − thickness, rounded DOWN',
-        est: false
-      });
-      parts.push({
-        letter: partLetter(li++), name: pre + botName, qty: 1,
-        w: botW, hgt: botD, stock: 'bottom',
-        cutAt: formatInches(botW) + ' × ' + formatInches(botD),
-        setBy: botSetBy,
-        est: cabBottomMethod !== 'dado'
-      });
-    });
+    group('Cabinet box, ' + formatInches(boxW) + ' × ' + formatInches(boxH) + ' × ' + formatInches(boxD));
+    add('Sides', 2, near(boxH), near(inD), 'ply', 'height' + (q.floor ? ' − toe kick' : '') + '; depth − face frame − back');
+    add('Bottom', 1, near(inW), near(inD), 'ply', 'box width − 2 × plywood');
+    add('Stretchers', 3, near(inW), STRETCHER_W, 'ply', 'same length as B');
+    add('Back', 1, near(boxH), near(boxW), 'back', 'the built box, nailed on', true);
 
-    // Area split by stock — bottoms come off thinner sheet than the walls
-    let areaBox = 0, areaBottom = 0;
+    if (q.floor){
+      group('Toe kick, ' + formatInches(toe) + ' high');
+      add('Front and back', 2, near(boxW), toe, 'ply', 'box width');
+      add('Supports', Math.ceil(boxW / 30 - 1e-9) + 1, near(toeD), toe, 'ply', 'box depth − ' + formatInches(TOE_SETBACK) + ' − 2 × plywood');
+      add('Brackets', 2, near(toeD), BRACKET_W, 'ply', 'same length as ' + partLetter(li - 1) + '; laid flat, flush with the top');
+    }
+
+    group('Face frame, ' + formatInches(FRAME_T) + ' hardwood', 'Cut the rails long and flush them to the box. Fit the stiles between them.');
+    add('Rails', 2, near(boxW), FRAME_W, 'hard', 'box width');
+    add('Stiles', 2, near(openH), FRAME_W, 'hard', 'between the rails');
+
+    let slide = 0;
+    if (q.drawers > 0){
+      const longest = Math.floor((inD + FRAME_T - t - 1 / 4) / 2 + 1e-6) * 2;
+      const typed = parseDim(q.slide);
+      slide = isFinite(typed) ? typed : Math.min(longest, 28);
+      if (slide < 8) return { error: 'Too shallow for drawer slides.' };
+      if (slide > longest) checks.push('A ' + formatInches(slide) + ' slide is too long. ' + formatInches(longest) + ' is the longest that fits.');
+
+      const total = openH - (q.drawers + 1) * REVEAL, fronts = [];
+      if (!q.own || q.drawers === 1){
+        for (let i = 0; i < q.drawers; i++) fronts.push(down(total / q.drawers));
+      } else {
+        let left = total;
+        for (let i = 0; i < q.drawers - 1; i++){
+          const f = parseDim(q.fronts[i]);
+          if (!(f > 0)) return { error: 'Enter the height of front ' + (i + 1) + '.' };
+          fronts.push(f);
+          left -= f;
+        }
+        if (left <= 0) return { error: 'Those fronts leave no room for front ' + q.drawers + '.' };
+        fronts.push(down(left));
+      }
+      for (let i = 0; i < fronts.length; i++){
+        if (fronts[i] - FRONT_TO_BOX < 2) return { error: 'Front ' + (i + 1) + ' comes out at ' + formatInches(fronts[i]) + ', too short for a drawer box.' };
+      }
+
+      const drawerW = openW - 2 * clear, between = down(drawerW - 2 * t);
+      if (between < 2) return { error: 'Too narrow for drawers.' };
+      const front = down(openW - 2 * REVEAL);
+
+      group(q.drawers + (q.drawers === 1 ? ' drawer' : ' drawers') + ', opening ' + formatInches(openW) + ' × ' + formatInches(openH),
+        'Cut these last. Measure the opening in the built frame and the thickness of each sheet first.');
+      add('Slide spacers, ' + fmtNum(FRAME_W - t, 3) + '" thick', 2 * q.drawers, slide, SPACER_W, 'hard', 'frame width − plywood, so the slides clear the frame');
+      // Drawers with the same front share a set of lines
+      const sizes = fronts.filter(function(f, i){ return fronts.indexOf(f) === i; });
+      sizes.forEach(function(f){
+        const which = fronts.map(function(x, i){ return x === f ? i + 1 : 0; }).filter(Boolean), n = which.length;
+        const run = which[n - 1] - which[0] === n - 1 && n > 2 ? which[0] + '–' + which[n - 1] : andList(which.map(String));
+        const pre = sizes.length > 1 ? (n > 1 ? 'Drawers ' : 'Drawer ') + run + ': ' : '';
+        const name = function(x){ return pre ? pre + x.toLowerCase() : x; };
+        const h = down(f - FRONT_TO_BOX);
+        add(name('Inset fronts'), n, front, f, 'ply', formatInches(REVEAL) + ' gap all round');
+        add(name('Box sides'), 2 * n, slide, h, 'ply', 'slide length; front − ' + formatInches(FRONT_TO_BOX));
+        add(name('Box fronts'), n, between, h, 'ply', 'opening − slides − 2 × plywood');
+        add(name('Box backs'), n, between, down(h - GROOVE_UP - bot), 'ply', 'sits on the bottom panel');
+      });
+      add('Box bottoms', q.drawers, down(between + 2 * groove - 1 / 16), down(slide - t + groove), 'bottom',
+        'in a groove ' + formatInches(groove) + ' deep, ' + formatInches(GROOVE_UP) + ' up; slides in from the back', true);
+    }
+
+    const all = groups.reduce(function(a, g){ return a.concat(g.parts); }, []);
+    const wood = [['ply', '3/4" plywood'], ['bottom', '1/2" plywood, drawer bottoms'], ['back', '1/4" plywood, back']].map(function(k){
+      const mine = all.filter(function(p){ return p.stock === k[0]; });
+      return mine.length ? Object.assign({ name: k[1] }, layOut(mine, sheetL, sheetW)) : null;
+    }).filter(Boolean);
+    wood.forEach(function(x){ x.tooBig.forEach(function(l){ checks.push('Part ' + l + ' is bigger than a sheet.'); }); });
+    // Rough hardwood: an inch long and a quarter inch wide on every piece
+    let feet = 0;
+    all.forEach(function(p){ if (p.stock === 'hard') feet += p.qty * (p.len + 1) * (p.wid + 1 / 4) / 144; });
+
+    return { q: q, groups: groups, checks: checks, wood: wood, hardwood: Math.ceil(feet * 2 - 1e-6) / 2, slide: slide, ply: t,
+      boxW: boxW, boxH: boxH, boxD: boxD, openW: openW, openH: openH, sheetW: sheetW, sheetL: sheetL };
+  }
+
+  // ---------- Laying parts out on sheets ----------
+  // Every layout can be cut with straight cuts from edge to edge. Grain runs the long way on every
+  // part except backs and drawer bottoms, which may be turned. A few orders are tried; fewest sheets wins.
+  function layOut(parts, sheetL, sheetW){
+    const L = sheetL - 2 * SHEET_EDGE + SAW_CUT, A = sheetW - 2 * SHEET_EDGE + SAW_CUT, e = 1e-9;
+    const pieces = [], tooBig = [];
     parts.forEach(function(p){
-      const a = p.w * p.hgt * p.qty;
-      if (p.stock === 'bottom') areaBottom += a; else areaBox += a;
+      const l = p.len + SAW_CUT, a = p.wid + SAW_CUT;
+      const fits = l <= L + e && a <= A + e, turned = a <= L + e && l <= A + e;
+      if (!fits && !turned){ tooBig.push(p.letter); return; }
+      const ways = [];
+      if (fits) ways.push([l, a]);
+      if (turned && (p.turn || !fits)) ways.push([a, l]);
+      for (let i = 0; i < p.qty; i++) pieces.push({ letter: p.letter, ways: ways, l: l, a: a, n: pieces.length });
     });
-
-    const sheetW = settingInches(cabSettings.sheetW, cabSettings.sheetUnit);
-    const sheetH = settingInches(cabSettings.sheetH, cabSettings.sheetUnit);
-    let sheetArea = NaN, sheets = NaN;
-    if (isFinite(sheetW) && isFinite(sheetH) && sheetW > 0 && sheetH > 0){
-      sheetArea = sheetW * sheetH;
-      sheets = Math.ceil(areaBox / sheetArea);
-    }
-
-    // ---- Checks drawn from the guides ----
-    const checks = [];
-    if (isFinite(slideLen)){
-      if (depth < slideLen - 1e-9){
-        checks.push('Depth ' + formatInches(depth) + ' is SHORTER than the '
-          + formatInches(slideLen) + ' slide. Pine and Poplar: the box must be at least as long as the slide.');
-      } else if (depth > slideLen + 3 + 1e-9){
-        checks.push('Depth ' + formatInches(depth) + ' is more than 3" longer than the '
-          + formatInches(slideLen) + ' slide. Past that the weight sits behind the last bearing and the back of the box is out of reach.');
-      }
-    }
-    if (!heightClearSet){
-      checks.push('No box height clearance is set, so box height equals the opening. Slide makers want at least 1/8" per side.');
-    } else if (heightClear < 0.125 - 1e-9){
-      checks.push('Box height clearance of ' + formatInches(heightClear)
-        + ' per side is under the 1/8" per side the guides call a minimum.');
-    }
-    if (cabBottomMethod === 'dado' && isFinite(bottomThick)){
-      checks.push('Groove width is the measured bottom panel, ' + fmtNum(bottomThick, 3)
-        + '". It should insert easily without pressure, but have play side to side.');
-    }
-    if (cabHeightMode === 'stack' && isFinite(openH)){
-      let sum = 0;
-      heights.forEach(function(h){ sum += h; });
-      if (openH - sum < -1e-9){
-        checks.push('Box heights total ' + formatInches(sum) + ', which is MORE than the '
-          + formatInches(openH) + ' opening.');
-      }
-    }
-
-    return {
-      t: Date.now(),
-      method: cabBottomMethod === 'dado' ? 'Dado (captured)' : 'Surface-mount',
-      bottomMethod: cabBottomMethod,
-      inputs: {
-        openW: openW, openH: openH, heights: heights,
-        depth: depth, trim: trim,
-        thickness: thickness, clearance: clearance, slideLen: slideLen,
-        heightClear: heightClear, heightClearSet: heightClearSet,
-        bottomThick: bottomThick,
-        dadoDepth: dadoDepth, dadoSetback: dadoSetback,
-        heightMode: cabHeightMode,
-        depthOverridden: isFinite(depthOverride),
-        rawOpenW: cabOpenW.value.trim(),
-        rawOpenH: cabOpenH.value.trim(),
-        rawOpenHTot: cabOpenHTot.value.trim(),
-        rawDepth: cabDepth.value.trim(),
-        rawHeights: boxHeightValues()
-      },
-      parts: parts,
-      checks: checks,
-      areaBox: areaBox, areaBottom: areaBottom,
-      sheetW: sheetW, sheetH: sheetH, sheetArea: sheetArea, sheets: sheets,
-      plyUnitLabel: cabSettings.plyUnit,
-      plyRaw: cabSettings.plyThick
-    };
-  }
-
-  // ---------- Rendering the cut list ----------
-  function renderCabResults(){
-    cabResults.innerHTML = '';
-    cabResults.style.display = missingSettings().length ? 'none' : '';
-
-    const h = document.createElement('div');
-    h.className = 'cab-h';
-    h.textContent = 'Cut list' + (cabLast.error ? '' : ', ' + cabLast.method.toLowerCase() + ' bottom');
-    cabResults.appendChild(h);
-
-    if (cabLast.error){
-      const e = document.createElement('div');
-      e.className = 'cab-quiet';
-      e.textContent = cabLast.error;
-      cabResults.appendChild(e);
-      return;
-    }
-
-    const add = function(parent, tag, cls, text){
-      const el = document.createElement(tag);
-      if (cls) el.className = cls;
-      el.textContent = text;
-      parent.appendChild(el);
-      return el;
-    };
-    cabLast.parts.forEach(function(p){
-      const row = add(cabResults, 'div', 'part' + (p.est ? ' est' : ''), '');
-      add(row, 'div', 'pl', p.letter);
-      add(add(row, 'div', 'pn', p.name), 'small', '', p.setBy);
-      add(add(row, 'div', 'pc', p.cutAt), 'small', '', '× ' + p.qty);
-    });
-
-    if (cabLast.bottomMethod === 'dado'){
-      const g = document.createElement('div');
-      g.className = 'cab-tot';
-      g.style.marginTop = '10px';
-      g.innerHTML = '<span class="k">Groove:</span> <b>'
-        + fmtNum(cabLast.inputs.bottomThick, 3) + '" wide × '
-        + formatInches(cabLast.inputs.dadoDepth) + ' deep</b><br>'
-        + '<span class="k">Set back</span> <b>' + formatInches(cabLast.inputs.dadoSetback)
-        + '</b> <span class="k">from the bottom edge, in all four walls.</span>';
-      cabResults.appendChild(g);
-    }
-
-    if (cabLast.checks && cabLast.checks.length){
-      const cw = document.createElement('div');
-      cw.className = 'cab-warn';
-      cw.style.margin = '12px 0 0 0';
-      const ch = document.createElement('div');
-      ch.textContent = 'Check before cutting:';
-      const ul = document.createElement('ul');
-      cabLast.checks.forEach(function(c){
-        const li = document.createElement('li');
-        li.textContent = c;
-        ul.appendChild(li);
+    const orders = [
+      function(x, y){ return y.a - x.a || y.l - x.l || x.n - y.n; },
+      function(x, y){ return y.l - x.l || y.a - x.a || x.n - y.n; },
+      function(x, y){ return y.l * y.a - x.l * x.a || x.n - y.n; }
+    ];
+    let best = null;
+    orders.forEach(function(order){
+      [true, false].forEach(function(shortSplit){
+        const sheets = [];
+        pieces.slice().sort(order).forEach(function(p){
+          let pick = null;
+          const look = function(i){
+            sheets[i].free.forEach(function(r, j){
+              p.ways.forEach(function(w){
+                if (w[0] > r.l + e || w[1] > r.a + e) return;
+                const s = Math.min(r.l - w[0], r.a - w[1]);
+                if (!pick || s < pick.s - e) pick = { i: i, j: j, w: w, s: s };
+              });
+            });
+          };
+          for (let i = 0; i < sheets.length && !pick; i++) look(i);
+          if (!pick){
+            sheets.push({ free: [{ x: 0, y: 0, l: L, a: A }], parts: [] });
+            look(sheets.length - 1);
+          }
+          const sh = sheets[pick.i], r = sh.free[pick.j], l = pick.w[0], a = pick.w[1];
+          sh.parts.push({ letter: p.letter, x: r.x + SHEET_EDGE, y: r.y + SHEET_EDGE, l: l - SAW_CUT, a: a - SAW_CUT });
+          const right = r.l - l, above = r.a - a;
+          const short = (right <= above) === shortSplit;
+          const next = short
+            ? [{ x: r.x + l, y: r.y, l: right, a: a }, { x: r.x, y: r.y + a, l: r.l, a: above }]
+            : [{ x: r.x + l, y: r.y, l: right, a: r.a }, { x: r.x, y: r.y + a, l: l, a: above }];
+          sh.free.splice(pick.j, 1);
+          next.forEach(function(f){ if (f.l > SAW_CUT + e && f.a > SAW_CUT + e) sh.free.push(f); });
+        });
+        if (!best || sheets.length < best.length) best = sheets;
       });
-      cw.appendChild(ch);
-      cw.appendChild(ul);
-      cabResults.appendChild(cw);
-    }
-
-    if (cabLast.bottomMethod !== 'dado'){
-      const est = document.createElement('div');
-      est.className = 'cab-est';
-      est.textContent = 'The bottom is an ESTIMATE. Measure the glued-up box and confirm before cutting it.';
-      cabResults.appendChild(est);
-    }
-
-    const tot = document.createElement('div');
-    tot.className = 'cab-tot';
-    let html = '<span class="k">Box stock (sides, front/back):</span> <b>'
-             + fmtNum(cabLast.areaBox / 144) + ' sq ft</b>';
-    if (isFinite(cabLast.sheetArea)){
-      html += '<br><span class="k">Sheets of box stock:</span> <b>' + cabLast.sheets + '</b> '
-            + '<span class="k">at ' + formatInches(cabLast.sheetW) + ' × '
-            + formatInches(cabLast.sheetH) + '</span>';
-    } else {
-      html += '<br><span class="k">Sheet count: set a sheet size in Settings.</span>';
-    }
-    html += '<br><span class="k">Bottom stock (separate, thinner sheet):</span> <b>'
-          + fmtNum(cabLast.areaBottom / 144) + ' sq ft</b>';
-    html += '<br><span class="k">Bare area only — no allowance for nesting, grain direction or kerf.</span>';
-    tot.innerHTML = html;
-    cabResults.appendChild(tot);
-
-    const btns = document.createElement('div');
-    btns.className = 'row-btns';
-
-    const saveBtn = document.createElement('button');
-    saveBtn.className = 'cab-save';
-    saveBtn.textContent = 'Save to history';
-    saveBtn.addEventListener('click', function(){
-      cabAddHistory(cabLast);
-      saveBtn.textContent = 'Saved ✓';
-      setTimeout(function(){ saveBtn.textContent = 'Save to history'; }, 1400);
     });
-
-    const copyBtn = document.createElement('button');
-    copyBtn.className = 'cab-copy';
-    copyBtn.textContent = 'Copy for vault';
-    copyBtn.addEventListener('click', function(){
-      copyText(cabMarkdown(cabLast), copyBtn, 'Copy for vault');
-    });
-
-    btns.appendChild(saveBtn);
-    btns.appendChild(copyBtn);
-    cabResults.appendChild(btns);
+    return { sheets: best.map(function(s){ return s.parts; }), tooBig: tooBig };
   }
 
-  // Recalculates as you type. Rounding is display-only, so a precision change just redraws.
+  function sheetCount(x){ return x.sheets.length + (x.sheets.length === 1 ? ' sheet' : ' sheets'); }
+  function spaceText(q){ return formatInches(parseDim(q.w)) + ' W × ' + formatInches(parseDim(q.h)) + ' H × ' + formatInches(parseDim(q.d)) + ' D'; }
+
+  // ---------- The screen ----------
+  const byId = function(id){ return document.getElementById(id); };
+  const cabW = byId('cabW'), cabH = byId('cabH'), cabD = byId('cabD'), cabResults = byId('cabResults'), cabHistoryList = byId('cabHistoryList');
+  const cabGap = byId('cabGap'), cabSlideIn = byId('cabSlide');
+
+  function cabInputs(){
+    return { w: cabW.value.trim(), h: cabH.value.trim(), d: cabD.value.trim(), floor: cabFloor, drawers: cabDrawers, own: cabOwn,
+      fronts: cabFronts.slice(0, Math.max(0, cabDrawers - 1)).map(function(v){ return (v || '').trim(); }), slide: cabSlide };
+  }
+  function saveCabSettings(){ localStorage.setItem(CAB_SET_KEY, JSON.stringify(cabSettings)); }
+
+  const setFields = {};
+  Object.keys(CAB_DEFAULTS).forEach(function(k){
+    const el = byId(k === 'gap' ? 'cabGap' : 'set_' + k);
+    if (!el) return;
+    setFields[k] = el;
+    el.value = cabSettings[k];
+    el.addEventListener(el.tagName === 'SELECT' ? 'change' : 'input', function(){
+      cabSettings[k] = el.value.trim();
+      saveCabSettings();
+      cabUpdate();
+    });
+  });
+
+  // Follows what is typed.
   function cabUpdate(){
-    refreshSetupWarn();
-    cabLast = cabCompute();
+    cabLast = cabCompute(cabInputs(), cabSettings, precision);
+    const toe = parseDim(cabSettings.toeKick);
+    byId('floorHint').textContent = isFinite(toe) ? 'Takes a ' + formatInches(toe) + ' toe kick out of the height' : 'No toe kick height in Settings';
+    byId('cabFloor').setAttribute('aria-checked', cabFloor);
+    byId('drawerCount').textContent = cabDrawers;
+    byId('heightPills').style.display = cabDrawers > 1 ? '' : 'none';
+    byId('frontRows').style.display = cabOwn && cabDrawers > 1 ? '' : 'none';
+    byId('slideRow').style.display = cabDrawers ? '' : 'none';
+    cabSlideIn.placeholder = cabLast.slide && !cabSlide ? formatInches(cabLast.slide).replace('"', '') : 'longest';
+    byId('cabStock').textContent = 'Plywood ' + cabSettings.ply + (cabSettings.plyUnit === 'mm' ? ' mm' : '"') + ' · change it in Settings if your sheet measures different.';
+    cabResults.innerHTML = '';
     renderCabResults();
   }
   function cabOnPrecisionChange(){
     cabUpdate();
-    updateDepthHint();
-    updateHeightClearNote();
-    updateFrontSetbackNote();
-    updateStackSum();
     renderCabHistory();
   }
 
-  // ---------- Markdown for the clipboard ----------
-  function cabMarkdown(r){
-    const d = new Date(r.t);
-    const iso = d.getFullYear() + '-'
-      + String(d.getMonth() + 1).padStart(2, '0') + '-'
-      + String(d.getDate()).padStart(2, '0');
+  function make(tag, cls, text, parent){
+    const el = document.createElement(tag);
+    if (cls) el.className = cls;
+    if (text !== undefined) el.textContent = text;
+    if (parent) parent.appendChild(el);
+    return el;
+  }
 
-    const L = [];
-    L.push('## Cabinet cut list — ' + iso);
-    L.push('');
-    L.push('**Method:** ' + r.method + ' bottom');
-    L.push('**Opening width:** ' + formatInches(r.inputs.openW));
-    if (r.inputs.heightMode === 'single'){
-      L.push('**Opening height:** ' + formatInches(r.inputs.openH));
-    } else {
-      L.push('**Box heights:** ' + r.inputs.heights.map(formatInches).join(' + '));
-      if (isFinite(r.inputs.openH)){
-        L.push('**Opening height (total):** ' + formatInches(r.inputs.openH));
-      }
+  function renderCabResults(){
+    const r = cabLast;
+    if (r.error){
+      const s = make('div', 'cab-section', undefined, cabResults);
+      make('div', 'cab-h', 'Cut list', s);
+      make('div', 'cab-quiet', r.error, s);
+      return;
     }
-    L.push('**Depth:** ' + formatInches(r.inputs.depth)
-      + (r.inputs.depthOverridden ? ' (typed override)' : ' (slide length)'));
-    L.push('**Plywood thickness (measured):** ' + r.plyRaw + ' ' + r.plyUnitLabel
-      + ' = ' + fmtNum(r.inputs.thickness, 3) + '"');
-    L.push('**Slide clearance per side:** ' + formatInches(r.inputs.clearance));
-    L.push('**Box height clearance per side:** ' + (r.inputs.heightClearSet
-      ? formatInches(r.inputs.heightClear) : 'not set — box height equals the opening'));
-    L.push('**Bottom trim allowance:** ' + formatInches(r.inputs.trim));
-    if (r.bottomMethod === 'dado'){
-      L.push('**Groove:** ' + fmtNum(r.inputs.bottomThick, 3) + '" wide (measured bottom panel) × '
-        + formatInches(r.inputs.dadoDepth) + ' deep, set back '
-        + formatInches(r.inputs.dadoSetback) + ' from the bottom edge, in all four walls.');
+    if (r.checks.length){
+      const w = make('div', 'cab-warn', undefined, cabResults), ul = make('ul');
+      make('div', '', 'Check before cutting:', w);
+      r.checks.forEach(function(c){ make('li', '', c, ul); });
+      w.appendChild(ul);
     }
-    L.push('');
-    L.push('| Part | Qty | Cut at | Set by |');
-    L.push('|---|---|---|---|');
-    r.parts.forEach(function(p){
-      L.push('| ' + p.letter + ' — ' + p.name + ' | ' + p.qty + ' | ' + p.cutAt + ' | ' + p.setBy + ' |');
+    r.groups.forEach(function(g){
+      const s = make('div', 'cab-section', undefined, cabResults);
+      make('div', 'cab-h', g.title, s);
+      g.parts.forEach(function(p){
+        const row = make('div', 'part', undefined, s);
+        make('div', 'pl', p.letter, row);
+        make('small', '', p.setBy, make('div', 'pn', p.name, row));
+        make('small', '', '× ' + p.qty, make('div', 'pc', p.cutAt, row));
+      });
+      if (g.note) make('div', 'cab-est', g.note, s);
     });
-    L.push('');
-    L.push('**Box stock (sides, front/back):** ' + fmtNum(r.areaBox / 144) + ' sq ft');
-    if (isFinite(r.sheetArea)){
-      L.push('**Sheets of box stock:** ' + r.sheets + ' at ' + formatInches(r.sheetW) + ' × '
-        + formatInches(r.sheetH) + ' — bare area only, no nesting, grain or kerf allowance');
-    } else {
-      L.push('**Sheets of box stock:** no sheet size saved');
+
+    const w = make('div', 'cab-section wood', undefined, cabResults);
+    make('div', 'cab-h', 'Wood to buy', w);
+    const line = function(name, amount){
+      const row = make('div', 'part', undefined, w);
+      make('div', 'pn', name, row);
+      make('div', 'pc', amount, row);
+    };
+    r.wood.forEach(function(x){
+      line(x.name, sheetCount(x));
+      x.sheets.forEach(function(parts){ w.insertAdjacentHTML('beforeend', drawSheet(parts, r.sheetL, r.sheetW)); });
+    });
+    line('4/4 hardwood', fmtNum(r.hardwood, 1) + ' bd ft');
+    if (r.slide) line('Drawer slides, ' + formatInches(r.slide), r.q.drawers + (r.q.drawers === 1 ? ' pair' : ' pairs'));
+    make('div', 'cab-note', 'Sheets are ' + formatInches(r.sheetW) + ' × ' + formatInches(r.sheetL) + ', with ' + formatInches(SHEET_EDGE) + ' trimmed off each edge and '
+      + formatInches(SAW_CUT) + ' for every saw cut. Hardwood allows for rough cutting, not for knots or mistakes.', w).style.margin = '10px 0 0';
+
+    const btns = make('div', 'row-btns', undefined, w);
+    const save = make('button', 'cab-save', 'Save to history', btns), copy = make('button', 'cab-copy', 'Copy for vault', btns);
+    save.addEventListener('click', function(){
+      cabHistory.unshift({ v: 2, t: Date.now(), q: r.q, groups: r.groups, checks: r.checks, hardwood: r.hardwood, slide: r.slide, ply: r.ply,
+        wood: r.wood.map(function(x){ return { name: x.name, count: sheetCount(x) }; }) });
+      cabHistory = cabHistory.slice(0, 100);
+      localStorage.setItem(CAB_HIST_KEY, JSON.stringify(cabHistory));
+      renderCabHistory();
+      save.textContent = 'Saved ✓';
+      setTimeout(function(){ save.textContent = 'Save to history'; }, 1400);
+    });
+    copy.addEventListener('click', function(){ copyText(cabMarkdown(Object.assign({ t: Date.now() }, r)), copy, 'Copy for vault'); });
+  }
+
+  function drawSheet(parts, L, W){
+    let s = '<svg class="sheet-map" viewBox="0 0 ' + L + ' ' + W + '" role="img" aria-label="How the parts fit on the sheet"><rect width="' + L + '" height="' + W + '" fill="#8a7350"/>';
+    parts.forEach(function(p){
+      const size = Math.min(4, p.a * 0.8, p.l * 0.6);
+      s += '<rect x="' + p.x + '" y="' + p.y + '" width="' + p.l + '" height="' + p.a + '" fill="#ecd9b0" stroke="#4d3b1c" stroke-width=".25"/>'
+        + '<text x="' + (p.x + p.l / 2) + '" y="' + (p.y + p.a / 2 + size * 0.35) + '" font-size="' + size + '">' + p.letter + '</text>';
+    });
+    return s + '</svg>';
+  }
+
+  // ---------- Copy for vault ----------
+  function cabMarkdown(r){
+    const d = new Date(r.t), L = [];
+    const table = function(parts){
+      L.push('| Part | Qty | Cut at | Set by |', '|---|---|---|---|');
+      parts.forEach(function(p){ L.push('| **' + p.letter + '** ' + p.name + ' | ' + p.qty + ' | ' + p.cutAt + ' | ' + p.setBy + ' |'); });
+    };
+    L.push('## Cabinet cut list — ' + d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'), '');
+    if (r.v !== 2 && !r.groups){ // saved before the calculator started from the overall space
+      L.push('**' + r.method + ' drawer box**, opening ' + formatInches(r.inputs.openW) + ' wide, ' + formatInches(r.inputs.depth) + ' deep', '');
+      table(r.parts);
+      return L.join('\n');
     }
-    L.push('**Bottom stock (separate, thinner sheet):** ' + fmtNum(r.areaBottom / 144) + ' sq ft');
-    if (r.checks && r.checks.length){
-      L.push('');
-      L.push('**Check before cutting:**');
-      r.checks.forEach(function(c){ L.push('- ' + c); });
-    }
-    L.push('');
-    if (r.bottomMethod === 'dado'){
-      L.push('> Front/back and bottom are rounded DOWN, per Alm Fab §2.3 — err toward a wider gap.');
-    } else {
-      L.push('> The bottom is an ESTIMATE. Measure the glued-up box and confirm before cutting it.');
-    }
+    L.push('**Overall space:** ' + spaceText(r.q) + (r.q.floor ? ', floor mounted' : ''), '**Plywood:** ' + fmtNum(r.ply, 3) + '"');
+    r.groups.forEach(function(g){
+      L.push('', '### ' + g.title, '');
+      table(g.parts);
+      if (g.note) L.push('', g.note);
+    });
+    L.push('', '### Wood to buy', '');
+    r.wood.forEach(function(x){ L.push('- ' + x.name + ': ' + (x.count || sheetCount(x))); });
+    L.push('- 4/4 hardwood: ' + fmtNum(r.hardwood, 1) + ' bd ft');
+    if (r.slide) L.push('- Drawer slides, ' + formatInches(r.slide) + ': ' + r.q.drawers + (r.q.drawers === 1 ? ' pair' : ' pairs'));
+    if (r.checks.length) L.push('', '**Check before cutting:**', '- ' + r.checks.join('\n- '));
     return L.join('\n');
   }
 
@@ -1664,146 +1331,94 @@
   }
 
   // ---------- Cabinet history ----------
-  function cabAddHistory(r){
-    const rec = JSON.parse(JSON.stringify(r));
-    cabHistory.unshift(rec);
-    if (cabHistory.length > 100) cabHistory = cabHistory.slice(0, 100);
-    localStorage.setItem(CAB_HIST_KEY, JSON.stringify(cabHistory));
-    renderCabHistory();
-  }
-
   function renderCabHistory(){
     cabHistoryList.innerHTML = '';
-    if (cabHistory.length === 0){
-      const empty = document.createElement('div');
-      empty.className = 'hist-empty';
-      empty.textContent = 'No cabinet calculations yet';
-      cabHistoryList.appendChild(empty);
-      return;
-    }
+    if (cabHistory.length === 0){ make('div', 'hist-empty', 'No cabinets saved yet', cabHistoryList); return; }
     cabHistory.forEach(function(item, idx){
-      const row = document.createElement('div');
-      row.className = 'cabhist-item';
-
-      const d = new Date(item.t);
-      const meta = document.createElement('div');
-      meta.className = 'cabhist-meta';
-      meta.textContent = d.toLocaleDateString() + ' · ' + item.method
-        + ' · ' + item.parts.length + ' parts';
-
-      const hs = item.inputs.heights || [];
-      const title = document.createElement('div');
-      title.className = 'cabhist-title';
-      title.textContent = formatInches(item.inputs.openW) + ' W × '
-        + (hs.length > 1 ? hs.map(formatInches).join(' + ') : formatInches(hs[0]))
-        + ' · ' + formatInches(item.inputs.depth) + ' deep';
-
-      const btns = document.createElement('div');
-      btns.className = 'cabhist-btns';
-
-      const loadBtn = document.createElement('button');
-      loadBtn.className = 'cab-save';
-      loadBtn.textContent = 'Load';
-      loadBtn.addEventListener('click', function(){
-        cabLoadRecord(item);
-        closeSheets();
-      });
-
-      const copyBtn = document.createElement('button');
-      copyBtn.className = 'cab-copy';
-      copyBtn.textContent = 'Copy for vault';
-      copyBtn.addEventListener('click', function(){
-        copyText(cabMarkdown(item), copyBtn, 'Copy for vault');
-      });
-
-      const delBtn = document.createElement('button');
-      delBtn.className = 'hist-del';
-      delBtn.textContent = '✕';
-      delBtn.addEventListener('click', function(){
+      const row = make('div', 'cabhist-item', undefined, cabHistoryList), now = item.v === 2;
+      make('div', 'cabhist-meta', new Date(item.t).toLocaleDateString() + ' · ' + (now
+        ? item.q.drawers + (item.q.drawers === 1 ? ' drawer' : ' drawers') + (item.q.floor ? ' · floor mounted' : '') : 'drawer box, from the old calculator'), row);
+      make('div', 'cabhist-title', now ? spaceText(item.q) : 'Opening ' + formatInches(item.inputs.openW) + ' wide', row);
+      const btns = make('div', 'cabhist-btns', undefined, row);
+      if (now) make('button', 'cab-save', 'Load', btns).addEventListener('click', function(){ cabLoadRecord(item.q); closeSheets(); });
+      const copy = make('button', 'cab-copy', 'Copy for vault', btns);
+      copy.addEventListener('click', function(){ copyText(cabMarkdown(item), copy, 'Copy for vault'); });
+      const del = make('button', 'hist-del', '✕', btns);
+      del.setAttribute('aria-label', 'Delete');
+      del.addEventListener('click', function(){
         cabHistory.splice(idx, 1);
         localStorage.setItem(CAB_HIST_KEY, JSON.stringify(cabHistory));
         renderCabHistory();
       });
-
-      btns.appendChild(loadBtn);
-      btns.appendChild(copyBtn);
-      btns.appendChild(delBtn);
-
-      row.appendChild(meta);
-      row.appendChild(title);
-      row.appendChild(btns);
-      cabHistoryList.appendChild(row);
     });
   }
 
-  function cabLoadRecord(item){
-    const i = item.inputs;
-    cabOpenW.value = i.rawOpenW || '';
-    cabDepth.value = i.rawDepth || '';
-    document.querySelectorAll('[data-bm]').forEach(function(b){
-      if (b.dataset.bm === (item.bottomMethod || 'surface')) b.click();
-    });
-    const target = i.heightMode === 'stack' ? 'stack' : 'single';
-    document.querySelectorAll('[data-hmode]').forEach(function(b){
-      if (b.dataset.hmode === target) b.click();
-    });
-    if (target === 'single'){
-      cabOpenH.value = i.rawOpenH || '';
-    } else {
-      cabOpenHTot.value = i.rawOpenHTot || '';
-      boxRows.innerHTML = '';
-      const src = (i.rawHeights && i.rawHeights.length)
-        ? i.rawHeights
-        : (i.heights || []).map(String);
-      src.forEach(function(v){ addBoxRow(v); });
-    }
-    updateStackSum();
+  function cabLoadRecord(q){
+    cabW.value = q.w; cabH.value = q.h; cabD.value = q.d;
+    cabFloor = q.floor; cabDrawers = q.drawers; cabOwn = q.own; cabFronts = q.fronts.slice();
+    cabSlide = cabSlideIn.value = q.slide || '';
+    renderFrontRows();
     showScreen('cabinet');
   }
 
-  document.getElementById('clearCabHistoryBtn').addEventListener('click', function(){
+  byId('clearCabHistoryBtn').addEventListener('click', function(){
     cabHistory = [];
     localStorage.setItem(CAB_HIST_KEY, JSON.stringify(cabHistory));
     renderCabHistory();
   });
 
+  // ---------- Choices ----------
+  byId('cabFloor').addEventListener('click', function(){
+    cabFloor = !cabFloor;
+    closePad();
+    cabUpdate();
+  });
+  document.querySelectorAll('[data-drawers]').forEach(function(b){
+    b.addEventListener('click', function(){
+      cabDrawers = Math.max(0, Math.min(8, cabDrawers + Number(b.dataset.drawers)));
+      closePad();
+      renderFrontRows();
+      cabUpdate();
+    });
+  });
+  document.querySelectorAll('[data-own]').forEach(function(b){
+    b.addEventListener('click', function(){
+      cabOwn = b.dataset.own === '1';
+      closePad();
+      renderFrontRows();
+      cabUpdate();
+    });
+  });
+  // Drawer fronts from the top down; the bottom one takes what is left.
+  function renderFrontRows(){
+    const box = byId('frontRows');
+    box.innerHTML = '';
+    document.querySelectorAll('[data-own]').forEach(function(b){ b.classList.toggle('active', (b.dataset.own === '1') === cabOwn); });
+    for (let i = 0; i < cabDrawers - 1; i++){
+      const row = make('label', 'fi', undefined, box);
+      make('span', 'fl', 'Front ' + (i + 1) + (i === 0 ? ', top' : ''), row);
+      const inp = make('input', 'cab-in', undefined, row);
+      inp.type = 'text'; inp.inputMode = 'none'; inp.autocomplete = 'off'; inp.spellcheck = false; inp.placeholder = 'height';
+      inp.value = cabFronts[i] || '';
+      inp.addEventListener('input', function(){ cabFronts[i] = inp.value; });
+    }
+    make('div', 'cab-note', 'Front ' + cabDrawers + ', at the bottom, takes what is left.', box);
+  }
+  cabSlideIn.addEventListener('input', function(){ cabSlide = cabSlideIn.value.trim(); });
+
   // ---------- Screen switching ----------
   function showScreen(name){
     cabScreen = name;
-    document.getElementById('calcScreen').classList.toggle('show', name === 'calc');
-    document.getElementById('cabinetScreen').classList.toggle('show', name === 'cabinet');
-    document.querySelectorAll('[data-screen]').forEach(function(b){
-      b.classList.toggle('active', b.dataset.screen === name);
-    });
+    byId('calcScreen').classList.toggle('show', name === 'calc');
+    byId('cabinetScreen').classList.toggle('show', name === 'cabinet');
+    document.querySelectorAll('[data-screen]').forEach(function(b){ b.classList.toggle('active', b.dataset.screen === name); });
     closePad();
-    if (name === 'cabinet'){
-      cabUpdate();
-      updateDepthHint();
-    }
+    if (name === 'cabinet') cabUpdate();
   }
-
   document.querySelectorAll('[data-screen]').forEach(function(btn){
     btn.addEventListener('click', function(){ showScreen(btn.dataset.screen); });
   });
-
-  // ---------- Bottom method ----------
-  document.querySelectorAll('[data-bm]').forEach(function(btn){
-    btn.addEventListener('click', function(){
-      if (btn.disabled) return;
-      cabBottomMethod = btn.dataset.bm;
-      document.querySelectorAll('[data-bm]').forEach(function(b){
-        b.classList.toggle('active', b === btn);
-      });
-      dadoWrap.style.display = cabBottomMethod === 'dado' ? '' : 'none';
-      updateBottomMethodNote();
-      refreshSetupWarn();
-      cabUpdate();
-    });
-  });
-
-  cabFrontThick.addEventListener('input', updateFrontSetbackNote);
-
-  document.getElementById('cabinetScreen').addEventListener('input', cabUpdate);
+  byId('cabinetScreen').addEventListener('input', cabUpdate);
 
   // ---------- Number pad ----------
   // The same keys as the calculator, so a fraction never means hunting for a slash on the iPhone keyboard.
@@ -1880,12 +1495,7 @@
   });
 
   // ---------- Init ----------
-  loadCabSettingsIntoForm();
-  updateBottomMethodNote();
-  updateHeightClearNote();
-  refreshSetupWarn();
-  updateDepthHint();
-  updateFrontSetbackNote();
+  renderFrontRows();
   renderCabHistory();
   cabUpdate();
 
