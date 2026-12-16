@@ -80,7 +80,17 @@
     padding: 12px 16px 14px 16px;
     flex-shrink:0;
     border: 1px solid #06101c;
+    display:flex; align-items:center; gap:10px;
   }
+  .display-text{ flex:1; min-width:0; }
+  .unit-btn{
+    flex-shrink:0; min-width:64px; min-height:56px; padding:0 10px;
+    border:none; border-radius:10px;
+    background: var(--dodger-blue); color: var(--cream);
+    font-size:18px; font-weight:700; white-space:nowrap;
+  }
+  .unit-btn:active{ background: var(--dodger-blue-press); }
+  .unit-btn:disabled{ opacity:.3; }
   .expr{
     font-family: 'SF Mono', 'Menlo', monospace;
     font-size: 14px;
@@ -101,13 +111,17 @@
     white-space:nowrap;
     overflow-x:auto;
   }
+  .main-val.long{ font-size:30px; line-height:1.53; }
   .main-val::-webkit-scrollbar{ display:none; }
   .sub-val{
     font-family: 'SF Mono', 'Menlo', monospace;
     font-size: 13px;
     color: var(--display-dim);
     margin-top: 2px;
+    white-space:nowrap;
+    overflow-x:auto;
   }
+  .sub-val::-webkit-scrollbar{ display:none; }
 
   /* ---------- Keypad area ---------- */
   .keypad-area{
@@ -167,6 +181,7 @@
   .k-clear:active{ background: var(--navy-dark-press); }
 
   .k-back svg{ width:22px; height:22px; }
+  .split{ display:grid; grid-template-columns: 1fr 1fr; gap:8px; min-height:0; }
 
   /* ---------- History panel ---------- */
   .overlay{
@@ -513,9 +528,12 @@
 
   <div class="screen show" id="calcScreen">
   <div class="display">
+    <div class="display-text">
     <div class="expr" id="exprLine">&nbsp;</div>
     <div class="main-val" id="mainVal">0"</div>
     <div class="sub-val" id="subVal">0.000"</div>
+    </div>
+    <button class="unit-btn" id="unitBtn" disabled>→ ft</button>
   </div>
 
   <div class="keypad-area">
@@ -529,7 +547,10 @@
       <button class="key k-num" data-num="7">7</button>
       <button class="key k-num" data-num="8">8</button>
       <button class="key k-num" data-num="9">9</button>
-      <button class="key k-num" data-action="dot">.</button>
+      <div class="split">
+        <button class="key k-num" data-action="dot">.</button>
+        <button class="key k-num" data-action="feet" aria-label="feet">ft</button>
+      </div>
       <button class="key k-num" data-num="0">0</button>
       <button class="key k-num k-back" data-action="back">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 4H8l-7 8 7 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z"/><path d="M18 9l-6 6M12 9l6 6"/></svg>
@@ -751,6 +772,7 @@
 (function(){
   const STORAGE_KEY = 'inchcalc_history_v1';
   const PREC_KEY = 'inchcalc_precision_v1';
+  const FEET_KEY = 'inchcalc_feet_v1';
 
   let history = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
   let precision = parseInt(localStorage.getItem(PREC_KEY) || '16', 10);
@@ -761,40 +783,54 @@
   let curWhole = '';
   let curDecimal = null;  // string of digits after '.', or null if not in decimal mode
   let curFraction = null; // e.g. '3/4'
+  let curFeet = null;     // what was typed before the ft key: {whole, decimal, fraction}, or null
+  let curExact = null;    // exact value of an entry the → ft / → in button converted, until a key changes it
+  let showFeet = localStorage.getItem(FEET_KEY) === '1'; // results as 8' 5 1/2" instead of 101 1/2"
   let justEvaluated = false;
 
   const exprLine = document.getElementById('exprLine');
   const mainVal = document.getElementById('mainVal');
   const subVal = document.getElementById('subVal');
+  const unitBtn = document.getElementById('unitBtn');
 
   function fracToDecimal(f){
     const [n,d] = f.split('/').map(Number);
     return n/d;
   }
 
+  // Size of a typed number, ignoring its sign.
+  function partsValue(p){
+    let v = p.whole === '' ? 0 : Math.abs(parseFloat(p.whole));
+    if (p.decimal !== null) v += parseFloat('0.' + (p.decimal === '' ? '0' : p.decimal));
+    if (p.fraction) v += fracToDecimal(p.fraction);
+    return v;
+  }
+  function partsText(p){
+    let s = p.whole === '' ? '0' : p.whole;
+    if (p.decimal !== null) s += '.' + p.decimal;
+    if (p.fraction) s += ' ' + p.fraction;
+    return s;
+  }
+  function inchPart(){ return { whole: curWhole, decimal: curDecimal, fraction: curFraction }; }
+  function hasInches(){ return curWhole !== '' || curDecimal !== null || curFraction !== null; }
+
   function currentEntryValue(){
+    if (curExact !== null) return curExact;
     // The sign belongs to the whole entry: "-3 1/2" is -3.5, not -3 + 1/2.
-    const neg = curWhole.charAt(0) === '-';
-    let v = curWhole === '' ? 0 : Math.abs(parseFloat(curWhole));
-    if (curDecimal !== null){
-      v += parseFloat('0.' + (curDecimal === '' ? '0' : curDecimal));
-    }
-    if (curFraction){
-      v += fracToDecimal(curFraction);
-    }
+    const neg = (curFeet ? curFeet.whole : curWhole).charAt(0) === '-';
+    const v = partsValue(inchPart()) + (curFeet ? 12 * partsValue(curFeet) : 0);
     return neg ? -v : v;
   }
 
   function hasEntry(){
-    return curWhole !== '' || curDecimal !== null || curFraction !== null;
+    return curFeet !== null || hasInches();
   }
 
+  // The raw typed entry, not yet rounded.
   function formatEntryString(){
     if (!hasEntry()) return '';
-    let s = curWhole === '' ? '0' : curWhole;
-    if (curDecimal !== null) s += '.' + curDecimal;
-    if (curFraction) s += ' ' + curFraction;
-    return s + '"';
+    if (!curFeet) return partsText(inchPart()) + '"';
+    return partsText(curFeet) + "'" + (hasInches() ? ' ' + partsText(inchPart()) + '"' : '');
   }
 
   function reduceFraction(n, d){
@@ -824,6 +860,20 @@
     return (neg ? '-' : '') + s;
   }
 
+  // Rounds first, then splits, so 95.99" reads 8' 0" and never 7' 12".
+  function splitFeet(abs){
+    const { whole, num, den } = decimalToFraction(abs, precision);
+    const feet = Math.floor(whole / 12);
+    return { feet, whole: whole - feet * 12, num, den };
+  }
+  function formatFeet(value){
+    const { feet, whole, num, den } = splitFeet(Math.abs(value));
+    if (feet === 0) return formatInches(value);
+    return (value < 0 ? '-' : '') + feet + "' " + whole + (num !== 0 ? ' ' + num + '/' + den : '') + '"';
+  }
+  function reachesAFoot(value){ return splitFeet(Math.abs(value)).feet > 0; }
+  function formatValue(value){ return showFeet ? formatFeet(value) : formatInches(value); }
+
   function formatDecimal(value){
     return value.toFixed(3).replace(/0+$/,'').replace(/\.$/,'.000') + '"';
   }
@@ -841,7 +891,9 @@
     let parts = [];
     tokens.forEach((t, i) => {
       if (i > 0) parts.push(t.op);
-      parts.push(formatInches(t.value));
+      // A number multiplied or divided by is a count, so it never turns into feet.
+      const count = t.op === '×' || t.op === '÷';
+      parts.push(count ? formatInches(t.value) : formatValue(t.value));
     });
     if (extraLiveEntry !== undefined && extraLiveEntry !== ''){
       if (tokens.length > 0) parts.push(pendingOp || '');
@@ -852,38 +904,60 @@
     return parts.join(' ');
   }
 
-  function render(){
-    if (hasEntry() || tokens.length === 0){
-      const liveStr = hasEntry() ? formatEntryString() : (tokens.length ? '' : '0"');
-      exprLine.textContent = buildExpressionDisplay(hasEntry() ? liveStr : undefined) || '\u00A0';
-      const v = hasEntry() ? currentEntryValue() : (tokens.length ? tokens[tokens.length-1].value : 0);
-      mainVal.textContent = hasEntry() ? formatEntryStringPretty() : formatInches(v);
-      subVal.textContent = formatDecimal(v);
-    } else {
-      exprLine.textContent = buildExpressionDisplay() || '\u00A0';
-      const lastVal = tokens[tokens.length-1].value;
-      mainVal.textContent = formatInches(lastVal);
-      subVal.textContent = formatDecimal(lastVal);
-    }
+  function shownValue(){
+    return hasEntry() ? currentEntryValue() : (tokens.length ? tokens[tokens.length-1].value : 0);
+  }
+  function shownInFeet(){
+    return hasEntry() ? curFeet !== null : showFeet && reachesAFoot(shownValue());
   }
 
-  function formatEntryStringPretty(){
-    // Shows raw typed entry (not yet rounded) while typing
-    let s = curWhole === '' ? '0' : curWhole;
-    if (curDecimal !== null) s += '.' + (curDecimal === '' ? '' : curDecimal);
-    if (curFraction) s += ' ' + curFraction;
-    return s + '"';
+  function render(){
+    const v = shownValue(), inFeet = shownInFeet();
+    exprLine.textContent = buildExpressionDisplay(hasEntry() ? formatEntryString() : undefined) || '\u00A0';
+    mainVal.textContent = hasEntry() ? formatEntryString() : formatValue(v);
+    mainVal.className = 'main-val' + (mainVal.textContent.length > 9 ? ' long' : '');
+    // Under the answer: the same length in the other unit, then as a decimal.
+    const other = inFeet ? formatInches(v) : reachesAFoot(v) ? formatFeet(v) : '';
+    subVal.textContent = (other ? other + ' · ' : '') + formatDecimal(v);
+    unitBtn.textContent = inFeet ? '→ in' : '→ ft';
+    unitBtn.disabled = !inFeet && !reachesAFoot(v);
   }
 
   function resetEntry(){
     curWhole = '';
     curDecimal = null;
     curFraction = null;
+    curFeet = null;
+    curExact = null;
   }
 
   // A number typed after "=" (with no operator in between) starts a new calculation.
   function startFresh(){
+    if (curExact !== null) resetEntry(); // so does one typed after converting to or from feet
     if (!hasEntry() && tokens.length > 0 && pendingOp === null) tokens = [];
+  }
+
+  // "8 ft" then "5 1/2" is 8' 5 1/2".
+  function pressFeet(){
+    if (curFeet || curExact !== null || !hasInches()) return;
+    justEvaluated = false;
+    const typed = inchPart();
+    resetEntry();
+    curFeet = typed;
+    render();
+  }
+
+  // The → ft / → in button: the same length, shown the other way.
+  function pressUnit(){
+    const v = shownValue(), toFeet = !shownInFeet();
+    if (toFeet && !reachesAFoot(v)) return;
+    showFeet = toFeet;
+    localStorage.setItem(FEET_KEY, showFeet ? '1' : '0');
+    if (hasEntry()){
+      loadValueIntoEntry(v);
+      curExact = v;
+    }
+    render();
   }
 
   function pressDigit(d){
@@ -916,6 +990,7 @@
 
   function pressBack(){
     justEvaluated = false;
+    curExact = null;
     if (curFraction !== null){
       curFraction = null;
     } else if (curDecimal !== null){
@@ -924,6 +999,11 @@
     } else if (curWhole.length > 0){
       curWhole = curWhole.slice(0, -1);
       if (curWhole === '-') curWhole = ''; // a lone minus sign is not a number
+    } else if (curFeet){
+      curWhole = curFeet.whole;
+      curDecimal = curFeet.decimal;
+      curFraction = curFeet.fraction;
+      curFeet = null;
     } else if (tokens.length > 0) {
       // nothing to delete in entry: pull last token back out for editing
       const last = tokens.pop();
@@ -934,9 +1014,13 @@
   }
 
   function loadValueIntoEntry(value){
-    const { whole, num, den } = decimalToFraction(Math.abs(value), precision);
-    curWhole = (value < 0 ? '-' : '') + whole;
-    curDecimal = null;
+    resetEntry();
+    const sign = value < 0 ? '-' : '';
+    const abs = Math.abs(value);
+    const inFeet = showFeet && reachesAFoot(abs);
+    const { feet, whole, num, den } = inFeet ? splitFeet(abs) : Object.assign({ feet: 0 }, decimalToFraction(abs, precision));
+    if (inFeet) curFeet = { whole: sign + feet, decimal: null, fraction: null };
+    curWhole = (inFeet ? '' : sign) + whole;
     curFraction = num !== 0 ? (num + '/' + den) : null;
   }
 
@@ -983,10 +1067,13 @@
     if (!isFinite(result)){
       pressAllClear();
       mainVal.textContent = "Can't divide by 0";
+      mainVal.className = 'main-val long';
       subVal.textContent = '';
+      unitBtn.disabled = true;
       return;
     }
 
+    pendingOp = null;
     const exprStr = buildExpressionDisplay();
     const resultStr = formatInches(result);
     addHistory(exprStr, resultStr);
@@ -1016,6 +1103,8 @@
     btn.addEventListener('click', ()=> pressOp(btn.dataset.op));
   });
   document.querySelector('[data-action="dot"]').addEventListener('click', pressDot);
+  document.querySelector('[data-action="feet"]').addEventListener('click', pressFeet);
+  unitBtn.addEventListener('click', pressUnit);
   document.querySelector('[data-action="back"]').addEventListener('click', pressBack);
   document.querySelector('[data-action="ac"]').addEventListener('click', pressAllClear);
   document.querySelector('[data-action="ce"]').addEventListener('click', pressClearEntry);
@@ -1070,7 +1159,8 @@
       exprEl.textContent = item.expr;
       const resEl = document.createElement('div');
       resEl.className = 'hist-result';
-      resEl.textContent = item.result;
+      const size = parseDim(item.result); // history is kept in inches; show feet as well
+      resEl.textContent = item.result + (isFinite(size) && reachesAFoot(size) ? ' · ' + formatFeet(size) : '');
       textWrap.appendChild(exprEl);
       textWrap.appendChild(resEl);
       textWrap.addEventListener('click', ()=>{
