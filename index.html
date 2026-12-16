@@ -1101,7 +1101,10 @@
 
   // ---------- Laying parts out on sheets ----------
   // Every layout can be cut with straight cuts from edge to edge. Grain runs the long way on every
-  // part except backs and drawer bottoms, which may be turned. A few orders are tried; fewest sheets wins.
+  // part except backs and drawer bottoms, which may be turned. Many layouts are tried. The best has
+  // the fewest sheets, then the least on the last one. That last sheet is then packed again by
+  // itself, to leave the biggest single piece over.
+  const LAYOUTS = 1200;
   function layOut(parts, sheetL, sheetW){
     const L = sheetL - 2 * SHEET_EDGE + SAW_CUT, A = sheetW - 2 * SHEET_EDGE + SAW_CUT, e = 1e-9;
     const pieces = [], tooBig = [];
@@ -1114,45 +1117,56 @@
       if (turned && (p.turn || !fits)) ways.push([a, l]);
       for (let i = 0; i < p.qty; i++) pieces.push({ letter: p.letter, ways: ways, l: l, a: a, n: pieces.length });
     });
-    const orders = [
-      function(x, y){ return y.a - x.a || y.l - x.l || x.n - y.n; },
-      function(x, y){ return y.l - x.l || y.a - x.a || x.n - y.n; },
-      function(x, y){ return y.l * y.a - x.l * x.a || x.n - y.n; }
-    ];
-    let best = null;
-    orders.forEach(function(order){
-      [true, false].forEach(function(shortSplit){
-        const sheets = [];
-        pieces.slice().sort(order).forEach(function(p){
-          let pick = null;
-          const look = function(i){
-            sheets[i].free.forEach(function(r, j){
-              p.ways.forEach(function(w){
-                if (w[0] > r.l + e || w[1] > r.a + e) return;
-                const s = Math.min(r.l - w[0], r.a - w[1]);
-                if (!pick || s < pick.s - e) pick = { i: i, j: j, w: w, s: s };
-              });
+    if (!pieces.length) return { sheets: [], tooBig: tooBig };
+
+    let seed = 1; // the same parts always give the same layout
+    const random = function(){ seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+    const sizes = [function(p){ return p.a * 1000 + p.l; }, function(p){ return p.l * 1000 + p.a; }, function(p){ return p.l * p.a; }];
+    const attempt = function(t, pieces){
+      const size = sizes[t % 3], mix = t < 12 ? 0 : 0.15 + 0.15 * (t % 4);
+      const order = pieces.map(function(p){ return { p: p, key: size(p) * (1 + mix * (random() - 0.5)) }; })
+        .sort(function(x, y){ return y.key - x.key || x.p.n - y.p.n; });
+      const sheets = [];
+      order.forEach(function(o){
+        let pick = null;
+        for (let i = 0; i <= sheets.length && !pick; i++){
+          if (i === sheets.length) sheets.push({ free: [{ x: 0, y: 0, l: L, a: A }], parts: [], used: 0 });
+          sheets[i].free.forEach(function(r, j){
+            o.p.ways.forEach(function(w){
+              if (w[0] > r.l + e || w[1] > r.a + e) return;
+              const s = t % 2 ? Math.min(r.l - w[0], r.a - w[1]) : r.l * r.a;
+              if (!pick || s < pick.s - e) pick = { i: i, j: j, w: w, s: s };
             });
-          };
-          for (let i = 0; i < sheets.length && !pick; i++) look(i);
-          if (!pick){
-            sheets.push({ free: [{ x: 0, y: 0, l: L, a: A }], parts: [] });
-            look(sheets.length - 1);
-          }
-          const sh = sheets[pick.i], r = sh.free[pick.j], l = pick.w[0], a = pick.w[1];
-          sh.parts.push({ letter: p.letter, x: r.x + SHEET_EDGE, y: r.y + SHEET_EDGE, l: l - SAW_CUT, a: a - SAW_CUT });
-          const right = r.l - l, above = r.a - a;
-          const short = (right <= above) === shortSplit;
-          const next = short
-            ? [{ x: r.x + l, y: r.y, l: right, a: a }, { x: r.x, y: r.y + a, l: r.l, a: above }]
-            : [{ x: r.x + l, y: r.y, l: right, a: r.a }, { x: r.x, y: r.y + a, l: l, a: above }];
-          sh.free.splice(pick.j, 1);
-          next.forEach(function(f){ if (f.l > SAW_CUT + e && f.a > SAW_CUT + e) sh.free.push(f); });
-        });
-        if (!best || sheets.length < best.length) best = sheets;
+          });
+        }
+        const sh = sheets[pick.i], r = sh.free[pick.j], l = pick.w[0], a = pick.w[1];
+        sh.parts.push({ p: o.p, letter: o.p.letter, x: r.x + SHEET_EDGE, y: r.y + SHEET_EDGE, l: l - SAW_CUT, a: a - SAW_CUT });
+        sh.used += l * a;
+        // What is left of that piece is cut one of two ways
+        const right = r.l - l, above = r.a - a;
+        const first = t < 12 ? (right <= above) === (t % 4 < 2) : random() < 0.5;
+        const next = first
+          ? [{ x: r.x + l, y: r.y, l: right, a: a }, { x: r.x, y: r.y + a, l: r.l, a: above }]
+          : [{ x: r.x + l, y: r.y, l: right, a: r.a }, { x: r.x, y: r.y + a, l: l, a: above }];
+        sh.free.splice(pick.j, 1);
+        next.forEach(function(f){ if (f.l > SAW_CUT + e && f.a > SAW_CUT + e) sh.free.push(f); });
       });
-    });
-    return { sheets: best.map(function(s){ return s.parts; }), tooBig: tooBig };
+      const last = sheets[sheets.length - 1];
+      return { sheets: sheets, used: last.used, spare: last.free.reduce(function(m, f){ return Math.max(m, f.l * f.a); }, 0) };
+    };
+    let best = attempt(0, pieces);
+    for (let t = 1; t < LAYOUTS; t++){
+      const x = attempt(t, pieces), d = x.sheets.length - best.sheets.length || x.used - best.used;
+      if (d < -1e-6 || (d < 1e-6 && x.spare > best.spare + 1e-6)) best = x;
+    }
+    const onLast = best.sheets[best.sheets.length - 1].parts.map(function(q){ return q.p; });
+    for (let t = 0; t < LAYOUTS; t++){
+      const x = attempt(t, onLast);
+      if (x.sheets.length === 1 && x.spare > best.spare + 1e-6){ best.sheets[best.sheets.length - 1] = x.sheets[0]; best.spare = x.spare; }
+    }
+    return { tooBig: tooBig, sheets: best.sheets.map(function(s){
+      return s.parts.map(function(q){ return { letter: q.letter, x: q.x, y: q.y, l: q.l, a: q.a }; });
+    }) };
   }
 
   function sheetCount(x){ return x.sheets.length + (x.sheets.length === 1 ? ' sheet' : ' sheets'); }
